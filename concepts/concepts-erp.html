@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERP — 5 concepts visuels inédits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f4f2ee; --ink:#151515; --muted:#6f6a60; --line:#dcd6ca; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Inter Tight", system-ui, sans-serif; }
+  .wrap { max-width:1180px; margin:0 auto; padding:56px 28px 100px; }
+  header.top h1 { font-family:Fraunces, serif; font-size:56px; line-height:1; margin:0 0 14px; letter-spacing:-.02em; }
+  header.top p { max-width:760px; color:var(--muted); font-size:17px; line-height:1.55; margin:0; }
+  nav.toc { display:flex; gap:10px; flex-wrap:wrap; margin:26px 0 10px; }
+  nav.toc a { text-decoration:none; color:var(--ink); border:1.5px solid var(--ink); border-radius:99px; padding:7px 14px; font-weight:600; font-size:14px; }
+  nav.toc a:hover { background:var(--ink); color:#fff; }
+  section.concept { margin-top:72px; }
+  .num { font-family:"JetBrains Mono", monospace; font-size:13px; color:var(--muted); letter-spacing:.1em; }
+  .concept h2 { font-family:Fraunces, serif; font-size:42px; margin:6px 0 6px; letter-spacing:-.02em; }
+  .pitch { font-size:19px; max-width:820px; line-height:1.5; margin:0 0 22px; }
+  .frame { border-radius:18px; overflow:hidden; border:1.5px solid var(--ink); box-shadow:6px 6px 0 var(--ink); aspect-ratio:16/9.4; position:relative; }
+  .notes { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:22px; }
+  .notes div { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 16px; font-size:14.5px; line-height:1.5; }
+  .notes b { display:block; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+  @media (max-width:820px){ .notes{grid-template-columns:1fr} .frame{aspect-ratio:auto; min-height:560px} }
+
+  /* ───────── 1. LA UNE ───────── */
+  .une { background:#f7f3ea; height:100%; padding:22px 30px; font-family:Fraunces, serif; color:#1a1712; display:flex; flex-direction:column; }
+  .une .bar { display:flex; justify-content:space-between; align-items:center; font-family:"Inter Tight"; font-size:12px; border-bottom:1px solid #1a1712; padding-bottom:8px; }
+  .une .search { border:1px solid #1a1712; border-radius:99px; padding:5px 14px; width:340px; color:#6b6457; font-style:italic; font-family:Fraunces; }
+  .une .mast { text-align:center; font-weight:900; font-size:54px; letter-spacing:-.03em; margin:8px 0 0; line-height:1; }
+  .une .date { display:flex; justify-content:space-between; font-family:"Inter Tight"; font-size:11px; letter-spacing:.12em; text-transform:uppercase; border-top:3px double #1a1712; border-bottom:1px solid #1a1712; padding:5px 0; margin-top:8px; }
+  .une .cols { display:grid; grid-template-columns:2.1fr 1fr 1fr; gap:22px; margin-top:14px; flex:1; min-height:0; }
+  .une .cols > div { border-right:1px solid #cfc6b4; padding-right:20px; }
+  .une .cols > div:last-child { border:0; padding:0; }
+  .une .kicker { font-family:"Inter Tight"; font-size:10.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#b3261e; }
+  .une h3 { font-size:30px; line-height:1.05; margin:4px 0 8px; font-weight:900; letter-spacing:-.02em; }
+  .une p { font-size:13.5px; line-height:1.45; margin:0 0 8px; }
+  .une .btns { display:flex; gap:8px; font-family:"Inter Tight"; margin-top:6px; }
+  .une .btns span { font-size:12px; font-weight:600; padding:5px 11px; border:1px solid #1a1712; border-radius:99px; }
+  .une .btns span:first-child { background:#1a1712; color:#f7f3ea; }
+  .une h4 { font-size:17px; margin:10px 0 3px; line-height:1.15; }
+  .une .meteo { border:1px solid #1a1712; padding:10px; margin-top:4px; font-family:"Inter Tight"; }
+  .une .meteo .big { font-family:Fraunces; font-size:30px; font-weight:900; }
+  .une .ann { font-family:"Inter Tight"; font-size:12px; border-bottom:1px dotted #8c836f; padding:5px 0; }
+
+  /* ───────── 2. LE FIL ───────── */
+  .fil { background:#0f1115; height:100%; color:#e9ecf2; font-family:"Inter Tight"; position:relative; overflow:hidden; }
+  .fil .head { display:flex; justify-content:space-between; align-items:center; padding:16px 22px; }
+  .fil .q { background:#1b1f27; border:1px solid #2a303b; border-radius:12px; padding:8px 14px; width:420px; color:#8b93a3; font-size:13px; }
+  .fil .zoom { display:flex; gap:4px; background:#1b1f27; padding:3px; border-radius:10px; font-size:12px; }
+  .fil .zoom span { padding:5px 10px; border-radius:7px; color:#8b93a3; }
+  .fil .zoom span.on { background:#e9ecf2; color:#0f1115; font-weight:700; }
+  .fil .lanes { position:absolute; left:0; right:0; top:70px; bottom:34px; }
+  .fil .lane { position:absolute; left:0; right:0; height:22%; border-top:1px solid #1e232c; }
+  .fil .lane label { position:absolute; left:18px; top:8px; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:#6b7385; font-weight:700; }
+  .fil .now { position:absolute; top:58px; bottom:20px; left:52%; width:2px; background:#ffd84d; box-shadow:0 0 18px #ffd84d; }
+  .fil .now::before { content:"MAINTENANT"; position:absolute; top:-2px; left:8px; font-size:10px; font-weight:800; letter-spacing:.14em; color:#ffd84d; }
+  .fil .past { position:absolute; top:58px; bottom:20px; left:0; width:52%; background:linear-gradient(90deg, rgba(15,17,21,.85), rgba(15,17,21,0)); pointer-events:none; }
+  .fil .c { position:absolute; background:#1b1f27; border:1px solid #2f3643; border-left:3px solid var(--k); border-radius:9px; padding:6px 9px; font-size:11.5px; line-height:1.3; white-space:nowrap; }
+  .fil .c b { display:block; font-size:12px; }
+  .fil .c.late { border-color:#ff5a4d; box-shadow:0 0 0 3px rgba(255,90,77,.15); }
+  .fil .c.done { opacity:.55; }
+  .fil .axis { position:absolute; bottom:8px; left:0; right:0; display:flex; justify-content:space-around; font-size:10.5px; color:#5d6577; font-family:"JetBrains Mono"; }
+  .fil .thread { position:absolute; height:2px; background:repeating-linear-gradient(90deg,#4b5466 0 6px,transparent 6px 10px); }
+
+  /* ───────── 3. LE POULS ───────── */
+  .pouls { background:radial-gradient(120% 90% at 30% 20%, #1d2a24 0%, #0b0f0d 60%); height:100%; color:#dff5e8; font-family:"Inter Tight"; padding:22px 26px; display:grid; grid-template-columns:1.6fr 1fr; gap:22px; }
+  .pouls .score { display:flex; align-items:baseline; gap:12px; }
+  .pouls .score .v { font-size:88px; font-weight:800; letter-spacing:-.05em; color:#5dffa5; line-height:.9; }
+  .pouls .score .l { font-size:13px; color:#86a895; max-width:200px; line-height:1.4; }
+  .pouls svg.ecg { width:100%; height:150px; margin-top:10px; }
+  .pouls .organs { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:12px; }
+  .pouls .o { border:1px solid #284034; border-radius:14px; padding:10px; background:rgba(93,255,165,.04); }
+  .pouls .o .t { font-size:10.5px; text-transform:uppercase; letter-spacing:.12em; color:#86a895; font-weight:700; }
+  .pouls .o .n { font-size:24px; font-weight:800; margin-top:4px; }
+  .pouls .o .s { font-size:11px; color:#86a895; }
+  .pouls .o.warn { border-color:#7a5a1c; background:rgba(255,190,60,.06); } .pouls .o.warn .n { color:#ffc94d; }
+  .pouls .o.bad { border-color:#7d2b26; background:rgba(255,90,77,.07); } .pouls .o.bad .n { color:#ff6b5e; }
+  .pouls .diag h4 { margin:0 0 10px; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#86a895; }
+  .pouls .sym { border-radius:12px; padding:10px 12px; margin-bottom:8px; background:#121a16; border:1px solid #23342b; font-size:13px; line-height:1.4; }
+  .pouls .sym b { display:block; }
+  .pouls .sym .rx { margin-top:6px; display:inline-block; font-size:11.5px; font-weight:700; color:#0b0f0d; background:#5dffa5; padding:3px 9px; border-radius:99px; }
+  .pouls .ask { margin-top:10px; border:1px solid #2f4a3c; border-radius:12px; padding:9px 12px; color:#86a895; font-size:13px; }
+
+  /* ───────── 4. L'ÉTABLI ───────── */
+  .etabli { height:100%; position:relative; overflow:hidden; font-family:"Inter Tight";
+    background: radial-gradient(circle at 70% 30%, rgba(255,255,255,.25), transparent 50%), repeating-linear-gradient(92deg, #c79b6a 0 22px, #c2945f 22px 40px, #cba273 40px 58px); }
+  .etabli .tool { position:absolute; top:14px; left:50%; transform:translateX(-50%); background:#fffdf7; border-radius:99px; padding:8px 18px; font-size:13px; color:#7a705f; box-shadow:0 6px 20px rgba(0,0,0,.25); width:420px; }
+  .etabli .paper { position:absolute; background:#fffdf7; width:170px; padding:12px; font-size:11px; line-height:1.35; color:#2b2620; box-shadow:0 10px 24px rgba(60,35,10,.35), 0 1px 0 rgba(0,0,0,.05); border-radius:3px; }
+  .etabli .paper b { display:block; font-size:13px; font-family:Fraunces; margin-bottom:4px; }
+  .etabli .paper .ln { height:5px; background:#e9e2d4; border-radius:3px; margin:5px 0; }
+  .etabli .paper .tot { margin-top:6px; font-weight:700; font-family:"JetBrains Mono"; }
+  .etabli .stamp { position:absolute; right:8px; bottom:10px; transform:rotate(-14deg); border:2px solid #c0392b; color:#c0392b; font-weight:800; font-size:11px; padding:2px 6px; border-radius:4px; letter-spacing:.08em; }
+  .etabli .pile-label { position:absolute; font-family:Caveat, cursive; font-size:26px; color:#3b2710; }
+  .etabli .card { position:absolute; background:#2b2b2b; color:#fff; border-radius:12px; padding:12px 14px; width:190px; box-shadow:0 12px 26px rgba(0,0,0,.35); font-size:12px; }
+  .etabli .card b { font-size:15px; display:block; }
+  .etabli .tray { position:absolute; right:26px; bottom:22px; width:220px; height:120px; border-radius:14px; background:rgba(40,25,10,.35); border:2px dashed rgba(255,255,255,.7); color:#fff; display:grid; place-items:center; text-align:center; font-size:13px; font-weight:600; }
+  .etabli .hint { position:absolute; font-family:Caveat, cursive; font-size:22px; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.4); }
+  .etabli .postit { position:absolute; background:#ffe867; width:118px; height:104px; padding:10px; font-family:Caveat, cursive; font-size:19px; line-height:1.05; box-shadow:0 8px 16px rgba(0,0,0,.25); }
+
+  /* ───────── 5. LA CONVERSATION ───────── */
+  .conv { background:#fff; height:100%; display:grid; grid-template-columns:250px 1fr 230px; font-family:"Inter Tight"; font-size:13px; }
+  .conv .side { background:#f6f5f2; border-right:1px solid #e7e3db; padding:14px 10px; }
+  .conv .side .s { background:#fff; border:1px solid #e3ded4; border-radius:10px; padding:7px 10px; color:#8d8578; margin-bottom:12px; }
+  .conv .th { display:flex; gap:10px; align-items:center; padding:8px; border-radius:10px; margin-bottom:2px; }
+  .conv .th.on { background:#fff; box-shadow:0 1px 0 #e3ded4, 0 4px 14px rgba(0,0,0,.05); }
+  .conv .av { width:32px; height:32px; border-radius:50%; display:grid; place-items:center; font-weight:800; font-size:12px; color:#fff; flex:none; }
+  .conv .th small { display:block; color:#8d8578; font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:150px; }
+  .conv .badge { margin-left:auto; background:#ff4d1c; color:#fff; border-radius:99px; font-size:10.5px; font-weight:800; padding:1px 7px; }
+  .conv .main { display:flex; flex-direction:column; min-width:0; }
+  .conv .mh { padding:12px 18px; border-bottom:1px solid #eee9e0; display:flex; align-items:center; gap:10px; }
+  .conv .msgs { flex:1; padding:16px 22px; display:flex; flex-direction:column; gap:10px; background:linear-gradient(#fcfbf9,#f8f6f2); }
+  .conv .sys { align-self:center; font-size:11px; color:#8d8578; background:#efece6; padding:3px 10px; border-radius:99px; }
+  .conv .doc { align-self:flex-start; width:330px; background:#fff; border:1px solid #e3ded4; border-radius:14px; padding:12px; box-shadow:0 4px 14px rgba(0,0,0,.04); }
+  .conv .doc.me { align-self:flex-end; }
+  .conv .doc .k { font-size:10.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:#8d8578; }
+  .conv .doc .row { display:flex; justify-content:space-between; margin-top:4px; }
+  .conv .doc .amt { font-size:20px; font-weight:800; letter-spacing:-.02em; }
+  .conv .doc .acts { display:flex; gap:6px; margin-top:8px; }
+  .conv .doc .acts span { border:1px solid #d9d3c7; border-radius:99px; padding:4px 10px; font-size:11.5px; font-weight:600; }
+  .conv .doc .acts span.p { background:#151515; color:#fff; border-color:#151515; }
+  .conv .bub { align-self:flex-end; background:#151515; color:#fff; border-radius:14px 14px 4px 14px; padding:8px 12px; max-width:300px; }
+  .conv .ai { align-self:flex-start; background:#eef1ff; color:#1d2b7a; border-radius:14px 14px 14px 4px; padding:8px 12px; max-width:360px; }
+  .conv .comp { margin:10px 16px 14px; border:1.5px solid #151515; border-radius:14px; padding:10px 12px; color:#8d8578; display:flex; justify-content:space-between; }
+  .conv .chips { display:flex; gap:6px; padding:0 16px; }
+  .conv .chips span { font-size:11.5px; border:1px solid #d9d3c7; border-radius:99px; padding:3px 9px; color:#4c463d; }
+  .conv .info { border-left:1px solid #eee9e0; padding:14px; background:#fbfaf7; }
+  .conv .info h5 { margin:0 0 8px; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:#8d8578; }
+  .conv .kv { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #e3ded4; font-size:12.5px; }
+
+  /* Comparatif */
+  table.cmp { width:100%; border-collapse:collapse; margin-top:18px; background:#fff; border-radius:14px; overflow:hidden; font-size:14.5px; }
+  table.cmp th, table.cmp td { padding:12px 14px; border-bottom:1px solid var(--line); text-align:left; }
+  table.cmp th { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+  .dots { letter-spacing:2px; font-size:13px; }
+  .reco { margin-top:30px; background:var(--ink); color:#fff; border-radius:20px; padding:26px 30px; }
+  .reco h3 { font-family:Fraunces, serif; font-size:30px; margin:0 0 10px; }
+  .reco p { margin:0 0 8px; line-height:1.55; font-size:16px; color:#e8e4da; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="num">ERP SANS NOM · PISTES DE DIRECTION ARTISTIQUE</div>
+    <h1>Cinq façons de ne pas ressembler à un ERP</h1>
+    <p>Chaque concept reprend les mêmes fonctions : modules, recherche, IA, dépôt de fichiers. Ce qui change, c'est la façon dont l'entreprise se présente au patron. Les maquettes montrent toutes la même entreprise fictive, un vendredi matin.</p>
+    <nav class="toc">
+      <a href="#une">1 · La Une</a><a href="#fil">2 · Le Fil</a><a href="#pouls">3 · Le Pouls</a><a href="#etabli">4 · L'Établi</a><a href="#conv">5 · La Conversation</a><a href="#cmp">Comparatif</a>
+    </nav>
+  </header>
+
+  <!-- 1 -->
+  <section class="concept" id="une">
+    <div class="num">CONCEPT 01</div>
+    <h2>La Une — votre entreprise est un journal</h2>
+    <p class="pitch">Chaque matin, l'IA rédige la première page de votre entreprise. Le gros titre, c'est ce qui compte vraiment aujourd'hui. Les modules deviennent des rubriques, et on lit au lieu de chercher dans des menus.</p>
+    <div class="frame"><div class="une">
+      <div class="bar"><span>☰ Rubriques : Ventes · Achats · Stock · Atelier · Argent · Équipe</span><span class="search">Que cherchez-vous ? « la facture Dupont »</span><span>Déposer un fichier ⤓</span></div>
+      <div class="mast">Le Quotidien des Quais</div>
+      <div class="date"><span>Vendredi 11 décembre 2026</span><span>Édition rédigée à 7 h 02 par votre IA</span><span>N° 312</span></div>
+      <div class="cols">
+        <div>
+          <div class="kicker">À la une · Argent</div>
+          <h3>Trois clients vous doivent 7 430 € depuis plus d'un mois</h3>
+          <p>L'Hôtel Bellecour, le Bistrot du Rhône et Café Lumière n'ont pas réglé leurs factures d'octobre. Sans relance, la trésorerie passera sous 60 000 € le 18 décembre.</p>
+          <div class="btns"><span>Relancer les trois</span><span>Voir les factures</span></div>
+          <h4>Le Mélange Maison s'arrache avant Noël</h4>
+          <p>+38 % sur novembre. Il reste 34 sacs : de quoi tenir 9 jours. Un ordre de fabrication est suggéré pour lundi.</p>
+        </div>
+        <div>
+          <div class="kicker">Météo de la trésorerie</div>
+          <div class="meteo"><div class="big">☀︎ 53 407 €</div>Éclaircies : +30 077 € attendus d'ici 60 jours. Averse le 15 (Transports Martin).</div>
+          <h4>Ventes : semaine record pour la boutique</h4>
+          <p>166 € de tickets aujourd'hui, panier moyen en hausse.</p>
+        </div>
+        <div>
+          <div class="kicker">Petites annonces</div>
+          <div class="ann">📄 1 facture fournisseur reçue à valider</div>
+          <div class="ann">🌴 Tom Garnier en congé le 17 et le 18</div>
+          <div class="ann">🔧 Torréfacteur : entretien dans 8 jours</div>
+          <div class="ann">👤 2 candidatures pour le poste de barista</div>
+          <div class="ann">📦 Livraison BL-0088 à préparer</div>
+        </div>
+      </div>
+    </div></div>
+    <div class="notes">
+      <div><b>Pourquoi c'est fort</b>Zéro apprentissage : tout le monde sait lire un journal. L'IA a un vrai rôle (rédactrice en chef) au lieu d'être un simple bouton.</div>
+      <div><b>Limite</b>Parfait pour l'accueil et le patron. Pour saisir 50 lignes de commande, il faut quand même des écrans de travail classiques derrière.</div>
+      <div><b>Signature</b>Typographie de presse, gros titres et « éditions » datées qu'on peut relire : « Que disait mon entreprise il y a un an ? »</div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="concept" id="fil">
+    <div class="num">CONCEPT 02</div>
+    <h2>Le Fil — toute l'entreprise sur une ligne du temps</h2>
+    <p class="pitch">Un ERP, au fond, c'est des choses datées : un devis envoyé, une livraison prévue, une facture à échéance. Ici, il n'y a pas de menus : une seule frise. Le passé est à gauche, l'avenir à droite, et on vit sur la ligne « Maintenant ». On zoome comme dans une carte.</p>
+    <div class="frame"><div class="fil">
+      <div class="head"><b style="font-size:15px">◉ Le Fil</b><span class="q">⌘K  « tout ce qui concerne Café Lumière »</span><span class="zoom"><span>Jour</span><span class="on">Semaine</span><span>Mois</span><span>Année</span></span></div>
+      <div class="lanes">
+        <div class="lane" style="top:0"><label>Ventes</label></div>
+        <div class="lane" style="top:25%"><label>Achats</label></div>
+        <div class="lane" style="top:50%"><label>Stock & atelier</label></div>
+        <div class="lane" style="top:75%"><label>Argent & équipe</label></div>
+      </div>
+      <div class="past"></div>
+      <div class="now"></div>
+      <!-- ventes -->
+      <div class="c done" style="--k:#ff7a45; left:14%; top:17%"><b>Devis DV-0140</b>Hôtel Bellecour · accepté</div>
+      <div class="c late" style="--k:#ff7a45; left:31%; top:19%"><b>Facture FAC-0161</b>Bistrot du Rhône · retard 34 j</div>
+      <div class="c" style="--k:#ff7a45; left:57%; top:16%"><b>Livraison BL-0088</b>Café Lumière · à préparer</div>
+      <div class="c" style="--k:#ff7a45; left:78%; top:20%"><b>Échéance FAC-0187</b>+1 466 €</div>
+      <!-- achats -->
+      <div class="c done" style="--k:#5b8cff; left:20%; top:36%"><b>Commande BC-0031</b>TorréTech · reçue</div>
+      <div class="c" style="--k:#5b8cff; left:62%; top:38%"><b>Réception café vert</b>Éthiopie · 60 kg</div>
+      <div class="thread" style="left:24%; width:38%; top:44%"></div>
+      <!-- stock -->
+      <div class="c" style="--k:#ffc94d; left:40%; top:57%"><b>Stock bas</b>Mélange Maison · 9 j restants</div>
+      <div class="c" style="--k:#3ddc84; left:66%; top:60%"><b>Fabrication OF-0044</b>80 × Mélange Maison</div>
+      <!-- argent -->
+      <div class="c done" style="--k:#b48cff; left:10%; top:79%"><b>Salaires novembre</b>−29 952 €</div>
+      <div class="c" style="--k:#ff6fae; left:56%; top:81%"><b>Tom Garnier</b>congé 17 → 18</div>
+      <div class="c late" style="--k:#b48cff; left:76%; top:78%"><b>TVA à payer</b>455 € · le 19</div>
+      <div class="axis"><span>27 nov.</span><span>2 déc.</span><span>7 déc.</span><span>11 déc.</span><span>16 déc.</span><span>21 déc.</span><span>26 déc.</span></div>
+    </div></div>
+    <div class="notes">
+      <div><b>Pourquoi c'est fort</b>Une seule vue répond à « qu'est-ce qui m'attend ? » et « qu'est-ce qui coince ? ». Les liens entre documents se voient : un pointillé relie la commande à sa réception.</div>
+      <div><b>Limite</b>Les fiches sans date (catalogue, contacts) ont besoin d'un second mode, des « tiroirs » qui s'ouvrent depuis la frise. Il faut aussi soigner les journées très chargées.</div>
+      <div><b>Signature</b>Fond sombre, ligne « Maintenant » lumineuse, zoom continu du jour à l'année. Personne dans les ERP ne fait ça.</div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="concept" id="pouls">
+    <div class="num">CONCEPT 03</div>
+    <h2>Le Pouls — l'entreprise comme un organisme vivant</h2>
+    <p class="pitch">L'accueil est un bilan de santé. Un score global, un électrocardiogramme de la trésorerie, des « organes » (ventes, stock, atelier, équipe) qui battent ou s'essoufflent. Les problèmes sont des symptômes, et l'IA propose l'ordonnance.</p>
+    <div class="frame"><div class="pouls">
+      <div>
+        <div class="score"><span class="v">84</span><span class="l">Santé de l'entreprise sur 100 · en hausse de 3 points depuis lundi</span></div>
+        <svg class="ecg" viewBox="0 0 600 150" preserveAspectRatio="none">
+          <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#5dffa5" stop-opacity=".15"/><stop offset="1" stop-color="#5dffa5"/></linearGradient></defs>
+          <path d="M0 90 L60 90 L75 88 L85 40 L95 120 L105 82 L160 86 L210 84 L225 30 L238 128 L250 80 L320 82 L370 78 L384 20 L398 126 L410 76 L480 74 L520 70 L534 14 L548 120 L560 66 L600 64" fill="none" stroke="url(#g)" stroke-width="3"/>
+          <circle cx="600" cy="64" r="5" fill="#5dffa5"/>
+          <text x="0" y="146" fill="#86a895" font-size="11" font-family="Inter Tight">Trésorerie · 60 derniers jours → aujourd'hui 53 407 €</text>
+        </svg>
+        <div class="organs">
+          <div class="o"><div class="t">Ventes</div><div class="n">♥ 72</div><div class="s">rythme régulier</div></div>
+          <div class="o warn"><div class="t">Stock</div><div class="n">♥ 48</div><div class="s">5 articles faibles</div></div>
+          <div class="o"><div class="t">Atelier</div><div class="n">♥ 80</div><div class="s">2 OF en cours</div></div>
+          <div class="o bad"><div class="t">Encaissement</div><div class="n">♥ 31</div><div class="s">32 j de délai</div></div>
+        </div>
+      </div>
+      <div class="diag">
+        <h4>Symptômes du jour</h4>
+        <div class="sym"><b>🌡 Fièvre : 4 factures en retard</b>7 430 € bloqués chez 3 clients.<span class="rx">Ordonnance : relancer</span></div>
+        <div class="sym"><b>⚠ Fatigue : Mélange Maison</b>Rupture dans 9 jours au rythme actuel.<span class="rx">Lancer 80 unités</span></div>
+        <div class="sym"><b>✓ Bonne forme : la boutique</b>Panier moyen +12 % cette semaine.</div>
+        <div class="ask">Demandez au médecin : « pourquoi ma marge baisse ? »</div>
+      </div>
+    </div></div>
+    <div class="notes">
+      <div><b>Pourquoi c'est fort</b>Très émotionnel et mémorable en démo commerciale. Un dirigeant comprend en 3 secondes si « ça va ». Le score donne envie d'y revenir chaque jour.</div>
+      <div><b>Limite</b>La métaphore médicale peut angoisser ou paraître gadget si elle est mal dosée. Le calcul du score doit être transparent et expliqué.</div>
+      <div><b>Signature</b>Noir profond, vert vital, battements animés. Un « carnet de santé » mensuel en PDF à montrer au banquier.</div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="concept" id="etabli">
+    <div class="num">CONCEPT 04</div>
+    <h2>L'Établi — un bureau physique, mais intelligent</h2>
+    <p class="pitch">L'écran est une table de travail. Les documents sont de vraies feuilles qu'on empile, qu'on tamponne, qu'on glisse. Posez un devis sur la fiche d'un client et la commande se crée. Jetez une facture papier dans le bac, et l'IA la lit et la range.</p>
+    <div class="frame"><div class="etabli">
+      <div class="tool">⌕  Chercher sur la table… « devis Hôtel du Parc »</div>
+      <span class="pile-label" style="left:40px; top:58px">À traiter</span>
+      <div class="paper" style="left:36px; top:104px; transform:rotate(-5deg)"><b>Facture TorréTech</b>Reçue ce matin<div class="ln"></div><div class="ln" style="width:70%"></div><div class="tot">336,00 €</div></div>
+      <div class="paper" style="left:52px; top:128px; transform:rotate(3deg)"><b>Facture Énergie Locale</b>À payer le 18<div class="ln"></div><div class="ln" style="width:60%"></div><div class="tot">412,90 €</div></div>
+      <div class="paper" style="left:64px; top:156px; transform:rotate(-1deg)"><b>Bon de commande n° 77</b>Café Lumière · 45 kg<div class="ln"></div><div class="ln" style="width:80%"></div><div class="ln" style="width:50%"></div><div class="tot">1 466,45 €</div></div>
+      <span class="pile-label" style="left:330px; top:58px">En cours</span>
+      <div class="paper" style="left:300px; top:110px; transform:rotate(4deg)"><b>Devis DV-0142</b>Hôtel du Parc<div class="ln"></div><div class="ln" style="width:65%"></div><div class="tot">2 310,00 €</div></div>
+      <div class="paper" style="left:350px; top:220px; transform:rotate(-6deg)"><b>Facture FAC-0161</b>Bistrot du Rhône<div class="ln"></div><div class="ln" style="width:70%"></div><div class="tot">2 145,87 €</div><span class="stamp">EN RETARD</span></div>
+      <div class="card" style="left:560px; top:120px; transform:rotate(-2deg)"><span style="opacity:.6">Fiche client</span><b>Hôtel du Parc</b>Lyon 6e · 61 642 € cette année<br>Paiement à 30 jours</div>
+      <span class="hint" style="left:560px; top:215px">↖ glissez le devis sur le client<br>= commande créée</span>
+      <div class="postit" style="left:820px; top:150px; transform:rotate(5deg)">Rappeler Élodie pour la dégustation !</div>
+      <div class="tray">⤓ Bac à documents<br><span style="font-weight:400;opacity:.85">Déposez, l'IA lit et range</span></div>
+    </div></div>
+    <div class="notes">
+      <div><b>Pourquoi c'est fort</b>Parle aux artisans et commerçants qui vivent encore au papier : on retrouve ses gestes. Le glisser-déposer devient le langage de l'outil.</div>
+      <div><b>Limite</b>Moins efficace pour de gros volumes, avec des centaines de documents. Il faut une vue « tiroir » en liste et c'est plus exigeant sur mobile.</div>
+      <div><b>Signature</b>Matières (bois, papier, tampons, post-it), écriture manuscrite pour les notes. Un ERP qu'on a envie de toucher.</div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="concept" id="conv">
+    <div class="num">CONCEPT 05</div>
+    <h2>La Conversation — l'ERP qui ressemble à une messagerie</h2>
+    <p class="pitch">Chaque client, chaque fournisseur, chaque salarié est une conversation. Les devis, factures et paiements y arrivent comme des messages, avec leurs boutons d'action. On écrit ce qu'on veut faire en français, et l'IA le fait dans le fil. Si vous savez utiliser WhatsApp, vous savez utiliser l'ERP.</p>
+    <div class="frame"><div class="conv">
+      <div class="side">
+        <div class="s">⌕ Rechercher ou demander…</div>
+        <div class="th on"><span class="av" style="background:#ff4d1c">CL</span><div><b>Café Lumière</b><small>Facture FAC-0187 envoyée</small></div><span class="badge">2</span></div>
+        <div class="th"><span class="av" style="background:#2e5bff">TT</span><div><b>TorréTech</b><small>📎 Facture reçue · 336 €</small></div><span class="badge">1</span></div>
+        <div class="th"><span class="av" style="background:#10a05a">AT</span><div><b>Atelier</b><small>OF-0044 terminé ✓</small></div></div>
+        <div class="th"><span class="av" style="background:#7a3cf0">€</span><div><b>Banque</b><small>+2 939,76 € reçus</small></div></div>
+        <div class="th"><span class="av" style="background:#ff3d8b">ÉQ</span><div><b>Équipe</b><small>Tom : demande de congé</small></div><span class="badge">1</span></div>
+        <div class="th"><span class="av" style="background:#151515">IA</span><div><b>Assistant</b><small>Votre point du matin est prêt</small></div></div>
+      </div>
+      <div class="main">
+        <div class="mh"><span class="av" style="background:#ff4d1c">CL</span><div><b>Café Lumière</b><div style="font-size:11.5px;color:#8d8578">Élodie Marchand · client depuis 2023</div></div></div>
+        <div class="msgs">
+          <span class="sys">Mardi 8 décembre</span>
+          <div class="doc"><div class="k">Bon de commande reçu · lu par l'IA</div><div class="row"><span>45 × Mélange Maison 1 kg<br>10 × Brésil Santos 1 kg</span><span class="amt">1 390 € HT</span></div><div class="acts"><span class="p">Confirmer la commande</span><span>Modifier</span></div></div>
+          <div class="doc me"><div class="k">Facture FAC-2026-0187</div><div class="row"><span>Échéance 7 janvier</span><span class="amt">1 466,45 €</span></div><div class="acts"><span>Voir le PDF</span><span>Relancer</span><span class="p">Marquer payée</span></div></div>
+          <div class="bub">Prépare la livraison pour lundi et préviens Élodie</div>
+          <div class="ai">✦ C'est fait : bon de livraison BL-0088 créé pour le 14 décembre, et un e-mail préparé pour Élodie (à relire).</div>
+        </div>
+        <div class="chips"><span>Faire un devis</span><span>Relancer</span><span>Voir l'historique</span></div>
+        <div class="comp"><span>Écrivez une demande ou déposez un fichier…</span><span>📎 ↑</span></div>
+      </div>
+      <div class="info">
+        <h5>Café Lumière</h5>
+        <div class="kv"><span>CA 2026</span><b>31 770 €</b></div>
+        <div class="kv"><span>Reste dû</span><b>1 466 €</b></div>
+        <div class="kv"><span>Délai moyen</span><b>28 j</b></div>
+        <div class="kv"><span>Dernière commande</span><b>8 déc.</b></div>
+        <h5 style="margin-top:16px">Prochain</h5>
+        <div class="kv"><span>Livraison</span><b>14 déc.</b></div>
+        <div class="kv"><span>Échéance</span><b>7 janv.</b></div>
+      </div>
+    </div></div>
+    <div class="notes">
+      <div><b>Pourquoi c'est fort</b>L'IA est au cœur de l'outil, pas dans un coin. L'historique avec chaque client est lisible d'un coup d'œil, et tout le monde maîtrise déjà ce format.</div>
+      <div><b>Limite</b>Les vues d'ensemble (compta, stock global, rapports) sont moins naturelles : il faut des « conversations-tableaux de bord ».</div>
+      <div><b>Signature</b>Documents-bulles avec boutons d'action. L'ERP qu'on « parle » au lieu de le remplir.</div>
+    </div>
+  </section>
+
+  <!-- Comparatif -->
+  <section class="concept" id="cmp">
+    <div class="num">COMPARATIF</div>
+    <h2>Lequel choisir ?</h2>
+    <table class="cmp">
+      <tr><th>Concept</th><th>Effet « jamais vu »</th><th>Facilité pour un débutant</th><th>Efficacité au quotidien</th><th>Effet en démo commerciale</th></tr>
+      <tr><td><b>Plan de métro</b> (actuel)</td><td class="dots">●●●○○</td><td class="dots">●●●○○</td><td class="dots">●●●●○</td><td class="dots">●●●○○</td></tr>
+      <tr><td><b>La Une</b></td><td class="dots">●●●●○</td><td class="dots">●●●●●</td><td class="dots">●●●○○</td><td class="dots">●●●●○</td></tr>
+      <tr><td><b>Le Fil</b></td><td class="dots">●●●●●</td><td class="dots">●●●●○</td><td class="dots">●●●●●</td><td class="dots">●●●●●</td></tr>
+      <tr><td><b>Le Pouls</b></td><td class="dots">●●●●●</td><td class="dots">●●●●○</td><td class="dots">●●●○○</td><td class="dots">●●●●●</td></tr>
+      <tr><td><b>L'Établi</b></td><td class="dots">●●●●●</td><td class="dots">●●●●○</td><td class="dots">●●○○○</td><td class="dots">●●●●○</td></tr>
+      <tr><td><b>La Conversation</b></td><td class="dots">●●●○○</td><td class="dots">●●●●●</td><td class="dots">●●●●○</td><td class="dots">●●●●○</td></tr>
+    </table>
+    <div class="reco">
+      <h3>Ma recommandation : Le Fil, avec La Une en page d'accueil</h3>
+      <p><b>Le Fil</b> est le concept le plus inédit qui reste efficace au quotidien : tout ce qu'une petite entreprise gère a une date, et la ligne « Maintenant » répond immédiatement à « qu'est-ce qui m'attend, qu'est-ce qui est en retard ? ».</p>
+      <p><b>La Une</b> en ouverture chaque matin donne à l'IA un rôle visible et rassurant : elle a déjà tout lu et vous résume l'essentiel. La recherche, le dépôt de fichiers et toute la logique métier déjà construits se réutilisent tels quels : seule la « peau » change.</p>
+      <p>Autre combinaison possible : <b>La Conversation</b> pour les fiches clients et fournisseurs, en plus de l'une des deux.</p>
+    </div>
+  </section>
+</div>
+</body>
+</html>
