@@ -1,5 +1,5 @@
 # ERP « Réseau » (nom de code) — déploiement Netlify
-# Next.js est détecté automatiquement (runtime @netlify/plugin-nextjs).
+# Runtime Next.js de Netlify déclaré explicitement (voir [[plugins]] plus bas).
 [build]
   command = "npm run build"
   publish = ".next"
@@ -14,3 +14,7 @@
     X-Frame-Options = "SAMEORIGIN"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Runtime Next.js de Netlify : rendu serveur et routes /api/* en fonctions.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
