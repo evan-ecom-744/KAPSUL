@@ -10,8 +10,8 @@
   --card: #ffffff;
   --ink: #1e1b2e;
   --ink-2: #3f3b52;
-  --ink-3: #6f6a84;
-  --ink-4: #a19cb3;
+  --ink-3: #5d5872;
+  --ink-4: #6c6680;
   --hair: #e9e4f5;
   --hair-2: #f3f0fa;
   --night: #1e1b2e;
@@ -37,6 +37,11 @@
   --bad-bg: #fde6e6;
   --info: #2563eb;
   --info-bg: #e5edfd;
+  /* Encres de statut : versions foncées pour le texte (contraste AA) */
+  --ok-ink: #047857;
+  --warn-ink: #92400e;
+  --bad-ink: #b91c1c;
+  --info-ink: #1d4ed8;
   --accent: var(--ac);
   --accent-bg: var(--ac-soft);
   --muted-bg: #f0edf7;
@@ -194,10 +199,10 @@ p {
   white-space: nowrap;
 }
 .pos {
-  color: var(--ok);
+  color: var(--ok-ink);
 }
 .neg {
-  color: var(--bad);
+  color: var(--bad-ink);
 }
 .upper {
   text-transform: uppercase;
@@ -454,10 +459,10 @@ p {
   border-color: transparent;
 }
 .btn-danger {
-  color: var(--bad);
+  color: var(--bad-ink);
 }
 .btn-danger:hover {
-  border-color: var(--bad);
+  border-color: var(--bad-ink);
   background: var(--bad-bg);
 }
 .btn-sm {
@@ -509,19 +514,19 @@ p {
 }
 .tone-success {
   background: var(--ok-bg);
-  color: var(--ok);
+  color: var(--ok-ink);
 }
 .tone-warning {
   background: var(--warn-bg);
-  color: var(--warn);
+  color: var(--warn-ink);
 }
 .tone-danger {
   background: var(--bad-bg);
-  color: var(--bad);
+  color: var(--bad-ink);
 }
 .tone-info {
   background: var(--info-bg);
-  color: var(--info);
+  color: var(--info-ink);
 }
 .tone-accent {
   background: var(--accent-bg);
@@ -557,7 +562,7 @@ p {
 .chip .n {
   font-family: var(--f-mono);
   font-size: 11px;
-  opacity: 0.7;
+  opacity: 0.9;
 }
 .tag {
   display: inline-flex;
@@ -771,7 +776,7 @@ p {
   max-width: 50%;
 }
 .combo-item.create {
-  color: var(--info);
+  color: var(--info-ink);
   font-weight: 600;
 }
 .combo-value {
@@ -1353,10 +1358,10 @@ table.table {
   font-size: 12px;
 }
 .delta.up {
-  color: var(--ok);
+  color: var(--ok-ink);
 }
 .delta.down {
-  color: var(--bad);
+  color: var(--bad-ink);
 }
 
 /* ═════ Commande « Où allez-vous ? » ═════ */
@@ -2310,12 +2315,12 @@ table.table {
   animation: rise 0.25s ease-out;
 }
 .parcel.stage-erreur {
-  border-color: var(--bad);
+  border-color: var(--bad-ink);
   box-shadow: 3px 3px 0 var(--bad);
 }
 .parcel.stage-termine {
   box-shadow: 3px 3px 0 var(--ok);
-  border-color: var(--ok);
+  border-color: var(--ok-ink);
 }
 .parcel-head {
   display: flex;

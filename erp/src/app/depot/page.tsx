@@ -741,6 +741,7 @@ function TableReview({ it, onPatch, onCommit }: { it: Item; onPatch: (p: Partial
                       {h}
                     </span>
                     <select
+                      aria-label={`Champ pour la colonne ${h}`}
                       className={`select ${mapping[i] ? "mapped" : ""}`}
                       value={mapping[i] || ""}
                       onChange={(e) => onPatch({ mapping: mapping.map((m, j) => (j === i ? e.target.value : m === e.target.value && e.target.value ? "" : m)) })}

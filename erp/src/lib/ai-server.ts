@@ -23,6 +23,36 @@ export function jsonError(message: string, status = 400) {
   return Response.json({ error: message }, { status });
 }
 
+// ——— Garde-fous des routes IA ———
+// Limite par adresse (mémoire de l'instance : protection « au mieux » en mode serverless,
+// à doubler d'une authentification serveur pour un usage multi-entreprises).
+const hits = new Map<string, number[]>();
+
+/** Refuse les appels venant d'un autre site, trop volumineux ou trop fréquents. Renvoie une réponse d'erreur, ou null si tout va bien. */
+export function guard(req: Request, opts: { perMinute: number; maxBytes: number }): Response | null {
+  const origin = req.headers.get("origin");
+  const host = req.headers.get("x-forwarded-host") || req.headers.get("host");
+  if (origin && host) {
+    try {
+      if (new URL(origin).host !== host) return jsonError("Origine non autorisée.", 403);
+    } catch {
+      return jsonError("Origine non autorisée.", 403);
+    }
+  }
+  const len = Number(req.headers.get("content-length") || 0);
+  if (len > opts.maxBytes) return jsonError("Fichier trop volumineux.", 413);
+  const ip = (req.headers.get("x-nf-client-connection-ip") || req.headers.get("x-forwarded-for") || "local").split(",")[0].trim();
+  // Un compteur par adresse et par route (l'assistant et la lecture de fichiers ont chacun leur quota).
+  const key = `${ip}|${new URL(req.url).pathname}`;
+  const now = Date.now();
+  const recent = (hits.get(key) || []).filter((t) => now - t < 60_000);
+  if (recent.length >= opts.perMinute) return jsonError("Trop de demandes d'affilée : patientez une minute.", 429);
+  recent.push(now);
+  hits.set(key, recent);
+  if (hits.size > 5000) hits.clear();
+  return null;
+}
+
 /** Message d'erreur présentable (sans détail technique sensible). */
 export function friendlyError(e: unknown): string {
   if (e instanceof Anthropic.APIConnectionTimeoutError) return "Le service IA a mis trop de temps à répondre : réessayez.";

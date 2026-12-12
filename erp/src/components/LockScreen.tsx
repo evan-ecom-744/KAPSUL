@@ -15,8 +15,16 @@ export default function LockScreen() {
   const [who, setWho] = useState(currentId);
   const [pin, setPin] = useState("");
   const [err, setErr] = useState("");
-  const [tries, setTries] = useState(0);
-  const [waitUntil, setWaitUntil] = useState(0);
+  // Compteur d'essais conservé même si la page est rechargée.
+  const saved = (() => {
+    try {
+      return JSON.parse(localStorage.getItem("nova-lock-tries") || "{}") as { tries?: number; waitUntil?: number };
+    } catch {
+      return {};
+    }
+  })();
+  const [tries, setTries] = useState(saved.tries || 0);
+  const [waitUntil, setWaitUntil] = useState(saved.waitUntil || 0);
   const [now, setNow] = useState(Date.now());
   const input = useRef<HTMLInputElement>(null);
   const u = users.find((x) => x.id === who) || users[0];
@@ -33,10 +41,14 @@ export default function LockScreen() {
 
   const submit = (code: string) => {
     if (!u || blocked) return;
-    if (unlockAs(u.id, code)) return;
+    if (unlockAs(u.id, code)) {
+      localStorage.removeItem("nova-lock-tries");
+      return;
+    }
     const n = tries + 1;
     setTries(n);
     setPin("");
+    localStorage.setItem("nova-lock-tries", JSON.stringify({ tries: n, waitUntil: n >= 3 ? Date.now() + Math.min(300, 15 * 2 ** (n - 3)) * 1000 : 0 }));
     // Ralentit les essais en série (protection contre la force brute).
     if (n >= 3) {
       const wait = Math.min(300, 15 * 2 ** (n - 3));

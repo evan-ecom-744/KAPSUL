@@ -1,4 +1,4 @@
-# ERP « Réseau » (nom de code) — déploiement Netlify
+# ERP Nova — déploiement Netlify
 # Runtime Next.js de Netlify déclaré explicitement (voir [[plugins]] plus bas).
 [build]
   command = "npm run build"
@@ -8,12 +8,7 @@
   NODE_VERSION = "22"
   NEXT_TELEMETRY_DISABLED = "1"
 
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Frame-Options = "SAMEORIGIN"
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
+# En-têtes de sécurité (CSP, HSTS…) : définis dans next.config.ts.
 
 # Runtime Next.js de Netlify : rendu serveur et routes /api/* en fonctions.
 [[plugins]]

@@ -111,6 +111,9 @@
   --ac-ink: #ddd0ff;
   --ac-line: #4b3d7a;
   --hero: linear-gradient(118deg, #4c1d95 0%, #86198f 48%, #be123c 82%, #c2410c 100%);
+  /* Dégradé plus profond : texte blanc lisible (AA) sur les pastilles actives */
+  --grad: linear-gradient(120deg, #7c3aed 0%, #db2777 58%, #ea580c 100%);
+  --ac-solid: #7c3aed;
   --paper: #120f1f;
   --paper-2: #1b1730;
   --paper-3: #241f3d;
@@ -118,7 +121,7 @@
   --ink: #f1eefb;
   --ink-2: #d3cde6;
   --ink-3: #a39dbb;
-  --ink-4: #736d8c;
+  --ink-4: #938dac;
   --hair: #2c2742;
   --hair-2: #221d36;
   --muted-bg: #241f3a;
@@ -130,6 +133,10 @@
   --bad-bg: #3a1619;
   --info: #60a5fa;
   --info-bg: #142540;
+  --ok-ink: #34d399;
+  --warn-ink: #fbbf24;
+  --bad-ink: #f87171;
+  --info-ink: #60a5fa;
   --bar-bg: #262040;
   --c1: #8b5cf6;
   --c2: #ea580c;
@@ -425,6 +432,10 @@ h3,
   background: rgba(255, 255, 255, 0.25);
   color: #fff;
 }
+.side-item.sub.on .side-count {
+  background: color-mix(in srgb, var(--lc) 18%, transparent);
+  color: color-mix(in srgb, var(--lc) 50%, var(--ink));
+}
 .side-group .chev {
   color: var(--ink-4);
   transition: transform 0.2s;
@@ -455,7 +466,7 @@ h3,
 }
 .side-item.sub.on {
   background: color-mix(in srgb, var(--lc) 13%, transparent);
-  color: color-mix(in srgb, var(--lc) 70%, var(--ink));
+  color: color-mix(in srgb, var(--lc) 50%, var(--ink));
   box-shadow: none;
 }
 .side-item.sub.on::before {
@@ -749,14 +760,14 @@ a.crumb:hover {
   background: var(--paper-2);
 }
 .btn-danger:hover {
-  border-color: var(--bad);
+  border-color: var(--bad-ink);
 }
 .chip:hover {
   border-color: var(--ac-line);
 }
 .chip.on {
-  background: var(--ac);
-  border-color: var(--ac);
+  background: var(--ac-solid, var(--ac));
+  border-color: var(--ac-solid, var(--ac));
   color: #fff;
 }
 .chip.drop::after {
@@ -779,22 +790,22 @@ a.crumb:hover {
 }
 .tone-chip.on.tone-success {
   background: var(--ok);
-  border-color: var(--ok);
+  border-color: var(--ok-ink);
   color: #fff;
 }
 .tone-chip.on.tone-warning {
   background: var(--warn);
-  border-color: var(--warn);
+  border-color: var(--warn-ink);
   color: #fff;
 }
 .tone-chip.on.tone-danger {
   background: var(--bad);
-  border-color: var(--bad);
+  border-color: var(--bad-ink);
   color: #fff;
 }
 .tone-chip.on.tone-info {
   background: var(--info);
-  border-color: var(--info);
+  border-color: var(--info-ink);
   color: #fff;
 }
 .tone-chip.on.tone-accent {
@@ -894,7 +905,7 @@ a.crumb:hover {
 }
 .mod-tab.on {
   background: color-mix(in srgb, var(--lc) 13%, transparent);
-  color: color-mix(in srgb, var(--lc) 75%, var(--ink));
+  color: color-mix(in srgb, var(--lc) 50%, var(--ink));
   font-weight: 650;
 }
 .tab.on::after {
@@ -961,12 +972,12 @@ a.crumb:hover {
 .notice.ok {
   background: var(--ok-bg);
   border-color: color-mix(in srgb, var(--ok) 25%, transparent);
-  color: var(--ok);
+  color: var(--ok-ink);
 }
 .notice.warn {
   background: var(--warn-bg);
   border-color: color-mix(in srgb, var(--warn) 25%, transparent);
-  color: var(--warn);
+  color: var(--warn-ink);
 }
 .notice.warn .btn {
   color: var(--ink);
@@ -1072,7 +1083,6 @@ a.crumb:hover {
   flex-wrap: wrap;
   font-size: 13px;
   opacity: 0.88;
-  text-transform: capitalize;
 }
 .hero-tag {
   text-transform: none;
@@ -1201,6 +1211,9 @@ a.crumb:hover {
   color: var(--ac);
   white-space: nowrap;
 }
+[data-theme="nuit"] .w-link {
+  color: var(--ac-ink);
+}
 .kpis {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -1280,7 +1293,7 @@ a.crumb:hover {
 }
 .ag-row.late .ag-date {
   background: var(--bad-bg);
-  color: var(--bad);
+  color: var(--bad-ink);
 }
 .feed-item {
   border-radius: 10px;
@@ -1425,7 +1438,7 @@ a.crumb:hover {
   font-size: 11.5px;
   font-weight: 600;
   background: color-mix(in srgb, var(--fc) 13%, transparent);
-  color: color-mix(in srgb, var(--fc) 75%, var(--ink));
+  color: color-mix(in srgb, var(--fc) 50%, var(--ink));
   white-space: nowrap;
 }
 .cat-pill::before {
@@ -1741,12 +1754,12 @@ a.crumb:hover {
   pointer-events: none;
 }
 .ctx-item.danger {
-  color: var(--bad);
+  color: var(--bad-ink);
 }
 .ctx-item.danger.on,
 .ctx-item.danger:hover {
   background: var(--bad-bg);
-  color: var(--bad);
+  color: var(--bad-ink);
 }
 .ctx-ic {
   display: grid;
@@ -1929,7 +1942,7 @@ a.crumb:hover {
   pointer-events: none;
 }
 .lock-err {
-  color: var(--bad);
+  color: var(--bad-ink);
   font-size: 13px;
   font-weight: 600;
   animation: shake 0.35s;
@@ -2817,19 +2830,19 @@ a.crumb:hover {
 }
 .lv-ok .comp-ic {
   background: var(--ok-bg);
-  color: var(--ok);
+  color: var(--ok-ink);
 }
 .lv-warn .comp-ic {
   background: var(--warn-bg);
-  color: var(--warn);
+  color: var(--warn-ink);
 }
 .lv-bad .comp-ic {
   background: var(--bad-bg);
-  color: var(--bad);
+  color: var(--bad-ink);
 }
 .lv-info .comp-ic {
   background: var(--info-bg);
-  color: var(--info);
+  color: var(--info-ink);
 }
 .lv-bad {
   border-color: color-mix(in srgb, var(--bad) 30%, var(--hair));
@@ -2922,11 +2935,11 @@ a.crumb:hover {
   white-space: nowrap;
 }
 .acc-write {
-  color: var(--ok);
+  color: var(--ok-ink);
   font-weight: 600;
 }
 .acc-read {
-  color: var(--info);
+  color: var(--info-ink);
 }
 .acc-none {
   color: var(--ink-4);

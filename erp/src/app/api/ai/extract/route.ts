@@ -1,6 +1,6 @@
 // Lecture de fichiers par l'IA, réponse JSON streamée (évite les délais d'attente).
 import type Anthropic from "@anthropic-ai/sdk";
-import { AI_MODEL, EXTRACT_FORMAT, TABLE_FORMAT, ai, aiConfigured, extractSystem, friendlyError, jsonError, tableSystem } from "@/lib/ai-server";
+import { guard, AI_MODEL, EXTRACT_FORMAT, TABLE_FORMAT, ai, aiConfigured, extractSystem, friendlyError, jsonError, tableSystem } from "@/lib/ai-server";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +20,8 @@ type ImageType = (typeof IMAGE_TYPES)[number];
 
 export async function POST(req: Request) {
   if (!aiConfigured()) return jsonError("L'IA n'est pas configurée sur ce site.", 503);
+  const blocked = guard(req, { perMinute: 20, maxBytes: 12000000 });
+  if (blocked) return blocked;
   let body: Body;
   try {
     body = (await req.json()) as Body;

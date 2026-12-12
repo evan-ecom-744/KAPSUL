@@ -74,7 +74,7 @@ export default function Home() {
         <div className="hero-sun" aria-hidden="true" />
         <div className="hero-txt">
           <div className="hero-date">
-            {fdateLong(todayISO())} · {settings.company.name || "Mon entreprise"}
+            {((d) => d.charAt(0).toUpperCase() + d.slice(1))(fdateLong(todayISO()))} · {settings.company.name || "Mon entreprise"}
             {demo && <span className="hero-tag">Données de démonstration</span>}
           </div>
           <h1>
@@ -278,7 +278,7 @@ function Widget({ type, view, k, inbox, spec }: { type: string; view: DBView; k:
             value={money(k.stockValue, { round: true })}
             foot={
               k.lowStock.length ? (
-                <Link href="/inventaire?alerte=1" className="strong" style={{ color: "var(--warn)" }}>
+                <Link href="/inventaire?alerte=1" className="strong" style={{ color: "var(--warn-ink)" }}>
                   {k.lowStock.length} article(s) sous le seuil →
                 </Link>
               ) : (

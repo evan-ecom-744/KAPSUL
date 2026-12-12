@@ -117,7 +117,7 @@ export default function TresoreriePage() {
           title="Prévisionnel de trésorerie"
           subtitle="Solde projeté avec les échéances clients et fournisseurs"
           actions={
-            <select className="select" style={{ width: "auto", height: 30, borderRadius: 999 }} value={horizon} onChange={(e) => setHorizon(Number(e.target.value))}>
+            <select className="select" aria-label="Horizon de prévision" style={{ width: "auto", height: 30, borderRadius: 999 }} value={horizon} onChange={(e) => setHorizon(Number(e.target.value))}>
               <option value={30}>30 jours</option>
               <option value={60}>60 jours</option>
               <option value={90}>90 jours</option>

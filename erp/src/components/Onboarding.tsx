@@ -127,23 +127,23 @@ export default function Onboarding() {
                 <label className="field-label">
                   Nom de l&apos;entreprise <span className="req">*</span>
                 </label>
-                <input className="input" autoFocus value={company.name} onChange={(e) => setCompany({ ...company, name: e.target.value })} placeholder="Ex. Atelier Dupont" />
+                <input className="input" aria-label="Nom de l'entreprise" autoFocus value={company.name} onChange={(e) => setCompany({ ...company, name: e.target.value })} placeholder="Ex. Atelier Dupont" />
               </div>
               <div className="field span-3">
                 <label className="field-label">Activité</label>
-                <input className="input" value={company.activity} onChange={(e) => setCompany({ ...company, activity: e.target.value })} placeholder="Ex. Menuiserie" />
+                <input className="input" aria-label="Activité" value={company.activity} onChange={(e) => setCompany({ ...company, activity: e.target.value })} placeholder="Ex. Menuiserie" />
               </div>
               <div className="field span-3">
                 <label className="field-label">Ville</label>
-                <input className="input" value={company.city} onChange={(e) => setCompany({ ...company, city: e.target.value })} />
+                <input className="input" aria-label="Ville" value={company.city} onChange={(e) => setCompany({ ...company, city: e.target.value })} />
               </div>
               <div className="field span-3">
                 <label className="field-label">SIREN</label>
-                <input className="input" value={company.siren} onChange={(e) => setCompany({ ...company, siren: e.target.value })} placeholder="9 chiffres" />
+                <input className="input" aria-label="SIREN" value={company.siren} onChange={(e) => setCompany({ ...company, siren: e.target.value })} placeholder="9 chiffres" />
               </div>
               <div className="field span-3">
                 <label className="field-label">Votre prénom</label>
-                <input className="input" value={user} onChange={(e) => setUser(e.target.value)} />
+                <input className="input" aria-label="Votre prénom" value={user} onChange={(e) => setUser(e.target.value)} />
               </div>
             </div>
             <button className="btn btn-primary btn-lg" type="submit" disabled={!company.name.trim()} style={{ alignSelf: "flex-start" }}>

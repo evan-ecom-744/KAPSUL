@@ -102,7 +102,7 @@ export default function ComptaPage() {
               <input className="input" placeholder="Pièce ou libellé…" value={q} onChange={(e) => setQ(e.target.value)} />
             </div>
           )}
-          <select className="select" style={{ width: "auto", borderRadius: 999, background: "var(--card)" }} value={periode} onChange={(e) => setPeriode(e.target.value)}>
+          <select className="select" aria-label="Période" style={{ width: "auto", borderRadius: 999, background: "var(--card)" }} value={periode} onChange={(e) => setPeriode(e.target.value)}>
             <option value="">Toutes périodes</option>
             {PERIOD_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
@@ -286,7 +286,7 @@ export default function ComptaPage() {
               expert-comptable l&apos;importe directement dans son logiciel.
             </p>
             <div className="row mt-16">
-              <select className="select" style={{ width: 140 }} value={year} onChange={(e) => setYear(e.target.value)}>
+              <select className="select" aria-label="Exercice" style={{ width: 140 }} value={year} onChange={(e) => setYear(e.target.value)}>
                 {(years.length ? years : [year]).map((y) => (
                   <option key={y} value={y}>
                     Exercice {y}

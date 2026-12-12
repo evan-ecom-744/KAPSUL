@@ -88,11 +88,11 @@ function RelanceModal({ record, onClose }: { record: Rec; onClose: () => void })
       <div className="modal-body col">
         <div className="field">
           <label className="field-label">Objet</label>
-          <input className="input" value={subject} readOnly />
+          <input className="input" aria-label="Objet" value={subject} readOnly />
         </div>
         <div className="field">
           <label className="field-label">Message</label>
-          <textarea className="textarea" style={{ minHeight: 240 }} value={text} onChange={(e) => setText(e.target.value)} />
+          <textarea className="textarea" aria-label="Message" style={{ minHeight: 240 }} value={text} onChange={(e) => setText(e.target.value)} />
         </div>
       </div>
       <div className="modal-foot wrap">

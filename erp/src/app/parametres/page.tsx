@@ -309,8 +309,8 @@ function Users() {
             <div className="inline-form">
               <div className="strong">Code PIN de {users.find((u) => u.id === pinFor)?.name}</div>
               <div className="row mt-8" style={{ gap: 8 }}>
-                <input className="input num" type="password" inputMode="numeric" autoComplete="new-password" placeholder="4 à 8 chiffres" value={pin} onChange={(e) => setPinV(e.target.value.replace(/\D/g, "").slice(0, 8))} />
-                <input className="input num" type="password" inputMode="numeric" autoComplete="new-password" placeholder="Confirmer" value={pin2} onChange={(e) => setPin2(e.target.value.replace(/\D/g, "").slice(0, 8))} />
+                <input className="input num" type="password" inputMode="numeric" autoComplete="new-password" aria-label="Nouveau code PIN" placeholder="4 à 8 chiffres" value={pin} onChange={(e) => setPinV(e.target.value.replace(/\D/g, "").slice(0, 8))} />
+                <input className="input num" type="password" inputMode="numeric" autoComplete="new-password" aria-label="Confirmer le code PIN" placeholder="Confirmer" value={pin2} onChange={(e) => setPin2(e.target.value.replace(/\D/g, "").slice(0, 8))} />
               </div>
               <div className="row mt-8" style={{ gap: 8 }}>
                 <button className="btn btn-sm btn-primary" onClick={savePin}>

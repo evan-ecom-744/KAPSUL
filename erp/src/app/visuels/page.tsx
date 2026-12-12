@@ -447,7 +447,7 @@ export default function VisuelsPage() {
                   <>
                     <div className="pbi-sec">
                       <div className="pbi-sec-t">Données</div>
-                      <select className="select" value={sel.table} onChange={(e) => updateVisual(sel.id, { table: e.target.value, category: undefined, legend: undefined, values: [], filters: [] })}>
+                      <select className="select" aria-label="Table de données" value={sel.table} onChange={(e) => updateVisual(sel.id, { table: e.target.value, category: undefined, legend: undefined, values: [], filters: [] })}>
                         {tables.map((t) => (
                           <option key={t.key} value={t.key}>
                             {t.label}
@@ -636,7 +636,7 @@ function FiltersPane({ spec, fields, onChange }: { spec: VisualSpec; fields: VFi
         const fd = fields.find((x) => x.key === f.field);
         return (
           <div key={i} className="filter-box">
-            <select className="select" value={f.field} onChange={(e) => set(i, { field: e.target.value, op: fields.find((x) => x.key === e.target.value)?.kind === "date" ? "period" : "eq", value: "" })}>
+            <select className="select" aria-label="Champ filtré" value={f.field} onChange={(e) => set(i, { field: e.target.value, op: fields.find((x) => x.key === e.target.value)?.kind === "date" ? "period" : "eq", value: "" })}>
               {usable.map((x) => (
                 <option key={x.key} value={x.key}>
                   {x.label}
@@ -644,7 +644,7 @@ function FiltersPane({ spec, fields, onChange }: { spec: VisualSpec; fields: VFi
               ))}
             </select>
             <div className="row gap-6">
-              <select className="select" value={f.op} onChange={(e) => set(i, { op: e.target.value as VisualFilter["op"] })}>
+              <select className="select" aria-label="Condition" value={f.op} onChange={(e) => set(i, { op: e.target.value as VisualFilter["op"] })}>
                 {fd?.kind === "date" ? (
                   <option value="period">période</option>
                 ) : fd?.kind === "num" ? (
@@ -662,7 +662,7 @@ function FiltersPane({ spec, fields, onChange }: { spec: VisualSpec; fields: VFi
                 )}
               </select>
               {f.op === "period" ? (
-                <select className="select" value={f.value} onChange={(e) => set(i, { value: e.target.value })}>
+                <select className="select" aria-label="Valeur" value={f.value} onChange={(e) => set(i, { value: e.target.value })}>
                   <option value="">Choisir…</option>
                   {PERIOD_OPTIONS.map((o) => (
                     <option key={o.value} value={o.value}>
@@ -699,7 +699,7 @@ function FilterValue({ field, spec, value, onChange, op }: { field: VField | und
   }, [field, spec.table, view, custom, op]);
   if (opts)
     return (
-      <select className="select grow" value={value} onChange={(e) => onChange(e.target.value)}>
+      <select className="select grow" aria-label="Valeur" value={value} onChange={(e) => onChange(e.target.value)}>
         <option value="">Choisir…</option>
         {opts.map((o) => (
           <option key={o.k} value={o.k}>

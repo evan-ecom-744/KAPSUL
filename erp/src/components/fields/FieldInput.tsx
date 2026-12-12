@@ -19,6 +19,7 @@ export function NumberInput({
   readOnly,
   autoFocus,
   className = "",
+  ariaLabel,
 }: {
   value: unknown;
   onChange: (v: number | undefined) => void;
@@ -27,6 +28,7 @@ export function NumberInput({
   readOnly?: boolean;
   autoFocus?: boolean;
   className?: string;
+  ariaLabel?: string;
 }) {
   const fmt = (v: unknown) => (v === undefined || v === null || v === "" || (typeof v === "number" && isNaN(v)) ? "" : String(v).replace(".", ","));
   const [text, setText] = useState(fmt(value));
@@ -38,6 +40,7 @@ export function NumberInput({
     <input
       className={`input num ${className}`}
       inputMode="decimal"
+      aria-label={ariaLabel}
       value={text}
       readOnly={readOnly}
       placeholder={placeholder}
@@ -77,6 +80,7 @@ export function RelationInput({
   readOnly,
   autoFocus,
   onPick,
+  ariaLabel,
 }: {
   relation: string;
   value: string | undefined;
@@ -86,6 +90,7 @@ export function RelationInput({
   readOnly?: boolean;
   autoFocus?: boolean;
   onPick?: (r: Rec) => void;
+  ariaLabel?: string;
 }) {
   const view = useView();
   const list = useList(relation);
@@ -142,6 +147,10 @@ export function RelationInput({
       <div className="combo-value">
         <input
           className="input"
+          aria-label={ariaLabel}
+          role="combobox"
+          aria-expanded={open}
+          aria-autocomplete="list"
           value={shown}
           placeholder={placeholder || `Choisir ${def?.feminine ? "une" : "un"} ${def?.singular ?? ""}…`}
           readOnly={readOnly}
@@ -216,7 +225,7 @@ export function RelationInput({
 }
 
 // ——— Étiquettes ———
-function TagsInput({ value, onChange }: { value: unknown; onChange: (v: string[]) => void }) {
+function TagsInput({ value, onChange, ariaLabel }: { value: unknown; onChange: (v: string[]) => void; ariaLabel?: string }) {
   const tags = Array.isArray(value) ? (value as string[]) : [];
   const [t, setT] = useState("");
   const add = () => {
@@ -235,6 +244,7 @@ function TagsInput({ value, onChange }: { value: unknown; onChange: (v: string[]
         </span>
       ))}
       <input
+        aria-label={ariaLabel}
         value={t}
         onChange={(e) => setT(e.target.value)}
         onKeyDown={(e) => {
@@ -263,10 +273,10 @@ export function Stars({ value, onChange }: { value: number; onChange?: (v: numbe
   );
 }
 
-export function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label?: string }) {
+export function Switch({ checked, onChange, label, ariaLabel }: { checked: boolean; onChange: (v: boolean) => void; label?: string; ariaLabel?: string }) {
   return (
     <label className="check">
-      <span className={`switch ${checked ? "on" : ""}`} role="switch" aria-checked={checked} tabIndex={0} onKeyDown={(e) => (e.key === " " || e.key === "Enter") && (e.preventDefault(), onChange(!checked))} onClick={() => onChange(!checked)} />
+      <span className={`switch ${checked ? "on" : ""}`} role="switch" aria-checked={checked} aria-label={ariaLabel || label} tabIndex={0} onKeyDown={(e) => (e.key === " " || e.key === "Enter") && (e.preventDefault(), onChange(!checked))} onClick={() => onChange(!checked)} />
       {label && <span>{label}</span>}
     </label>
   );
@@ -289,25 +299,27 @@ export function FieldInput({
   priceSource?: "salePrice" | "purchasePrice";
 }) {
   const ro = !!field.readonly;
+  const al = field.label;
   switch (field.type) {
     case "textarea":
-      return <textarea className="textarea" value={(value as string) ?? ""} placeholder={field.placeholder} readOnly={ro} onChange={(e) => onChange(e.target.value)} />;
+      return <textarea className="textarea" aria-label={al} value={(value as string) ?? ""} placeholder={field.placeholder} readOnly={ro} onChange={(e) => onChange(e.target.value)} />;
     case "number":
-      return <NumberInput value={value} onChange={onChange} readOnly={ro} placeholder={field.placeholder} suffix={field.suffix} autoFocus={autoFocus} />;
+      return <NumberInput ariaLabel={al} value={value} onChange={onChange} readOnly={ro} placeholder={field.placeholder} suffix={field.suffix} autoFocus={autoFocus} />;
     case "money":
-      return <NumberInput value={value} onChange={onChange} readOnly={ro} placeholder={field.placeholder} suffix="€" autoFocus={autoFocus} />;
+      return <NumberInput ariaLabel={al} value={value} onChange={onChange} readOnly={ro} placeholder={field.placeholder} suffix="€" autoFocus={autoFocus} />;
     case "percent":
-      return <NumberInput value={value} onChange={onChange} readOnly={ro} suffix="%" />;
+      return <NumberInput ariaLabel={al} value={value} onChange={onChange} readOnly={ro} suffix="%" />;
     case "hours":
-      return <NumberInput value={value} onChange={onChange} readOnly={ro} suffix="h" />;
+      return <NumberInput ariaLabel={al} value={value} onChange={onChange} readOnly={ro} suffix="h" />;
     case "date":
-      return <input className="input" type="date" value={(value as string) ?? ""} readOnly={ro} onChange={(e) => onChange(e.target.value)} />;
+      return <input className="input" aria-label={al} type="date" value={(value as string) ?? ""} readOnly={ro} onChange={(e) => onChange(e.target.value)} />;
     case "time":
-      return <input className="input" type="time" value={(value as string) ?? ""} readOnly={ro} onChange={(e) => onChange(e.target.value)} />;
+      return <input className="input" aria-label={al} type="time" value={(value as string) ?? ""} readOnly={ro} onChange={(e) => onChange(e.target.value)} />;
     case "select":
       return (
         <select
           className="select"
+          aria-label={al}
           value={value === undefined || value === null ? "" : String(value)}
           disabled={ro}
           onChange={(e) => {
@@ -327,6 +339,7 @@ export function FieldInput({
       return (
         <RelationInput
           relation={field.relation!}
+          ariaLabel={al}
           value={value as string | undefined}
           onChange={onChange}
           filter={field.relationFilter}
@@ -336,9 +349,9 @@ export function FieldInput({
         />
       );
     case "boolean":
-      return <Switch checked={!!value} onChange={onChange} label={value ? "Oui" : "Non"} />;
+      return <Switch checked={!!value} onChange={onChange} label={value ? "Oui" : "Non"} ariaLabel={al} />;
     case "tags":
-      return <TagsInput value={value} onChange={onChange} />;
+      return <TagsInput value={value} onChange={onChange} ariaLabel={al} />;
     case "rating":
       return (
         <div className="check">
@@ -357,13 +370,13 @@ export function FieldInput({
         />
       );
     case "email":
-      return <input className="input" type="email" value={(value as string) ?? ""} placeholder={field.placeholder} readOnly={ro} onChange={(e) => onChange(e.target.value)} />;
+      return <input className="input" aria-label={al} type="email" value={(value as string) ?? ""} placeholder={field.placeholder} readOnly={ro} onChange={(e) => onChange(e.target.value)} />;
     case "phone":
-      return <input className="input" type="tel" value={(value as string) ?? ""} placeholder={field.placeholder} readOnly={ro} onChange={(e) => onChange(e.target.value)} />;
+      return <input className="input" aria-label={al} type="tel" value={(value as string) ?? ""} placeholder={field.placeholder} readOnly={ro} onChange={(e) => onChange(e.target.value)} />;
     case "url":
-      return <input className="input" type="url" value={(value as string) ?? ""} placeholder={field.placeholder || "https://"} readOnly={ro} onChange={(e) => onChange(e.target.value)} />;
+      return <input className="input" aria-label={al} type="url" value={(value as string) ?? ""} placeholder={field.placeholder || "https://"} readOnly={ro} onChange={(e) => onChange(e.target.value)} />;
     default:
-      return <input className="input" value={(value as string) ?? ""} placeholder={field.placeholder} readOnly={ro} autoFocus={autoFocus} onChange={(e) => onChange(e.target.value)} />;
+      return <input className="input" aria-label={al} value={(value as string) ?? ""} placeholder={field.placeholder} readOnly={ro} autoFocus={autoFocus} onChange={(e) => onChange(e.target.value)} />;
   }
 }
 
@@ -391,7 +404,7 @@ export function FieldBlock({
         </label>
       )}
       <FieldInput field={field} value={value} onChange={onChange} record={record} priceSource={priceSource} />
-      {error && <span className="field-help" style={{ color: "var(--bad)" }}>Champ obligatoire</span>}
+      {error && <span className="field-help" style={{ color: "var(--bad-ink)" }}>Champ obligatoire</span>}
       {!error && field.help && <span className="field-help">{field.help}</span>}
     </div>
   );

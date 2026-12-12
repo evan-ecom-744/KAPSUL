@@ -1,6 +1,6 @@
 // Bulle : réponse courte + actions (navigation, mise en évidence, formulaire pré-rempli ou rempli à l'écran).
 import type Anthropic from "@anthropic-ai/sdk";
-import { AI_MODEL, ASSIST_FORMAT, ASSIST_SYSTEM, ai, aiConfigured, friendlyError, jsonError } from "@/lib/ai-server";
+import { guard, AI_MODEL, ASSIST_FORMAT, ASSIST_SYSTEM, ai, aiConfigured, friendlyError, jsonError } from "@/lib/ai-server";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +13,8 @@ interface Body {
 
 export async function POST(req: Request) {
   if (!aiConfigured()) return jsonError("L'IA n'est pas configurée sur ce site.", 503);
+  const blocked = guard(req, { perMinute: 30, maxBytes: 300000 });
+  if (blocked) return blocked;
   let body: Body;
   try {
     body = (await req.json()) as Body;
