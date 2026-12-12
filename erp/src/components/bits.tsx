@@ -11,11 +11,22 @@ export function lineStyle(line: LineKey | undefined): CSSProperties {
   return l ? ({ ["--lc" as string]: l.color, ["--lc-ink" as string]: l.ink } as CSSProperties) : {};
 }
 
+/** Pastille de module : icône blanche sur fond coloré (style Horizon). */
 export function Pastille({ line, size = "md", ring }: { line: LineKey; size?: "sm" | "md" | "lg" | "xl"; ring?: boolean }) {
   const l = LINE_MAP[line];
+  const px = size === "sm" ? 13 : size === "lg" ? 22 : size === "xl" ? 28 : 16;
   return (
-    <span className={`pastille ${size === "md" ? "" : size} ${ring ? "ring" : ""}`} style={lineStyle(line)} title={`Ligne ${l.name}`}>
-      {l.code}
+    <span className={`pastille ${size === "md" ? "" : size} ${ring ? "ring" : ""}`} style={lineStyle(line)} title={l.name}>
+      <Icon name={l.icon} size={px} />
+    </span>
+  );
+}
+
+/** Icône d'une entrée (page) dans la couleur de son module. */
+export function ModIcon({ line, icon, size = 15 }: { line: LineKey; icon: string; size?: number }) {
+  return (
+    <span className="mod-ic" style={lineStyle(line)}>
+      <Icon name={icon} size={size} />
     </span>
   );
 }
@@ -62,7 +73,7 @@ export function PageHead({
 }
 
 export function Empty({
-  title = "Terminus",
+  title = "Rien pour l'instant",
   text,
   action,
   line,
@@ -74,9 +85,9 @@ export function Empty({
 }) {
   return (
     <div className="empty" style={lineStyle(line || "bureau")}>
-      <div className="terminus">
-        <span className="seg" />
-        <span className="stop" />
+      <div className="empty-art">
+        <span />
+        <Icon name={line ? LINE_MAP[line].icon : "sparkles"} size={26} />
       </div>
       <h3>{title}</h3>
       {text && <p className="muted" style={{ maxWidth: 420 }}>{text}</p>}

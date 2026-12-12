@@ -1,4 +1,4 @@
-// Aiguilleur : réponse courte + actions (navigation ou formulaire pré-rempli).
+// Bulle : réponse courte + actions (navigation, mise en évidence, formulaire pré-rempli ou rempli à l'écran).
 import type Anthropic from "@anthropic-ai/sdk";
 import { AI_MODEL, ASSIST_FORMAT, ASSIST_SYSTEM, ai, aiConfigured, friendlyError, jsonError } from "@/lib/ai-server";
 
@@ -8,6 +8,7 @@ interface Body {
   messages?: { role: "user" | "assistant"; content: string }[];
   context?: string;
   path?: string;
+  form?: string;
 }
 
 export async function POST(req: Request) {
@@ -32,7 +33,8 @@ export async function POST(req: Request) {
   }
   if (!messages.length || messages[messages.length - 1].role !== "user") return jsonError("Aucune question.");
 
-  const context = `CONTEXTE (données de l'utilisateur, à jour) — page ouverte : ${String(body.path || "/").slice(0, 200)}\n${String(body.context || "").slice(0, 60000)}`;
+  const form = body.form ? `\nFORMULAIRE OUVERT : ${String(body.form).slice(0, 4000)}` : "";
+  const context = `CONTEXTE (données de l'utilisateur, à jour) — page ouverte : ${String(body.path || "/").slice(0, 200)}${form}\n${String(body.context || "").slice(0, 60000)}`;
 
   try {
     const res = await ai().messages.create({
@@ -53,7 +55,13 @@ export async function POST(req: Request) {
     const out = JSON.parse(text) as { reply: string; actions: { label: string; type: string; path: string; collection: string; fields: unknown[]; lines: unknown[] }[] };
     // Garde-fou : seuls les chemins internes sont acceptés.
     const actions = (out.actions || [])
-      .filter((a) => (a.type === "navigate" ? typeof a.path === "string" && a.path.startsWith("/") && !a.path.startsWith("//") : !!a.collection))
+      .filter((a) =>
+        a.type === "navigate"
+          ? typeof a.path === "string" && a.path.startsWith("/") && !a.path.startsWith("//")
+          : a.type === "highlight"
+            ? typeof a.path === "string" && /^[a-z-]{2,40}$/.test(a.path)
+            : !!a.collection,
+      )
       .slice(0, 4);
     return Response.json({ reply: out.reply || "", actions });
   } catch (e) {

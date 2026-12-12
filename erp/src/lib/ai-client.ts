@@ -18,7 +18,7 @@ export interface AssistReply {
   actions: AiAction[];
 }
 
-export async function askAssistant(body: { messages: { role: "user" | "assistant"; content: string }[]; context: string; path: string }): Promise<AssistReply> {
+export async function askAssistant(body: { messages: { role: "user" | "assistant"; content: string }[]; context: string; path: string; form?: string }): Promise<AssistReply> {
   const r = await fetch("/api/ai/assist", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   const j = (await r.json().catch(() => ({}))) as Partial<AssistReply> & { error?: string };
   if (!r.ok) throw new Error(j.error || `Erreur ${r.status}`);

@@ -63,7 +63,7 @@ export default function InventairePage() {
     <div style={lineStyle("stock")}>
       <PageHead
         line="stock"
-        eyebrow="Ligne S · Stock"
+        eyebrow="Stock"
         title="Inventaire"
         subtitle="Le stock en temps réel, ce qui manque, et le comptage d'inventaire en quelques minutes."
         actions={

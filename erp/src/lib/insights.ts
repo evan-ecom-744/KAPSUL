@@ -242,7 +242,7 @@ export function dailyBrief(db: DBView, k: Kpis): string[] {
   if (k.lowStock.length) out.push(`${k.lowStock[0].name}${k.lowStock.length > 1 ? ` et ${k.lowStock.length - 1} autre(s) article(s)` : ""} passe(nt) sous le seuil d'alerte.`);
   const todayEvents = db.list("evenements").filter((e) => e.date === T);
   if (todayEvents.length) out.push(`Aujourd'hui : ${todayEvents.map((e) => `${e.time ?? ""} ${e.title}`.trim()).join(", ")}.`);
-  if (!out.length) out.push("Tout roule : aucune alerte sur le réseau aujourd'hui.");
+  if (!out.length) out.push("Tout roule : aucune alerte aujourd'hui.");
   return out;
 }
 

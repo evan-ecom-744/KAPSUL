@@ -32,7 +32,7 @@ function PromptModal({ opts, resolve }: { opts: PromptOptions; resolve: (v: Reco
       </div>
       <div className="modal-body">
         <div className="form-grid">
-          {opts.fields.map((f) => (
+          {opts.fields.filter((f) => !f.showIf || f.showIf(values)).map((f) => (
             <FieldBlock key={f.key} field={f} value={values[f.key]} onChange={(v) => setValues((s) => ({ ...s, [f.key]: v }))} error={tried && missing.includes(f)} />
           ))}
         </div>

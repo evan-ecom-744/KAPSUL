@@ -64,7 +64,7 @@ export default function ComptaPage() {
     <div style={lineStyle("finance")}>
       <PageHead
         line="finance"
-        eyebrow="Ligne € · Finance"
+        eyebrow="Finance"
         title={vue === "tva" ? "TVA" : "Comptabilité"}
         subtitle={
           vue === "tva"

@@ -2,7 +2,7 @@
 // Important : l'application fonctionne en local (navigateur). Ces contrôles protègent contre les
 // erreurs et les accès non autorisés sur un poste partagé ; un hébergement multi-utilisateurs
 // devra les doubler côté serveur.
-import type { Access, AppUser, AuditEntry, FiscalSeal, Role } from "./types";
+import type { Access, AppUser, AuditEntry, FiscalSeal, Role, SecuritySettings } from "./types";
 import { sha256 } from "./sha256";
 import { useDB } from "./store";
 import { auditHash, MATRIX, sealHash, type ModuleKey } from "./chain";
@@ -120,4 +120,67 @@ export function verifySeals(seals: FiscalSeal[]): ChainCheck {
     }
   }
   return { ok: true, count: seals.length };
+}
+
+// ——— Gestion des utilisateurs et du verrouillage ———
+export function hasAnyPin(): boolean {
+  return useDB.getState().users.some((u) => u.active && !!u.pinHash);
+}
+
+export function saveUser(u: AppUser) {
+  const s = useDB.getState();
+  const exists = s.users.some((x) => x.id === u.id);
+  // Toujours au moins un administrateur actif.
+  const next = exists ? s.users.map((x) => (x.id === u.id ? u : x)) : [...s.users, u];
+  if (!next.some((x) => x.active && x.role === "admin")) throw new Error("Il faut garder au moins un administrateur actif.");
+  useDB.setState({ users: next });
+  s.audit_(exists ? "user.update" : "user.create", `${exists ? "Utilisateur modifié" : "Utilisateur ajouté"} : ${u.name} (${ROLES.find((r) => r.value === u.role)?.label})`);
+}
+
+export function removeUser(id: string) {
+  const s = useDB.getState();
+  const u = s.users.find((x) => x.id === id);
+  if (!u) return;
+  if (id === s.security.currentUserId) throw new Error("Vous ne pouvez pas supprimer votre propre compte.");
+  const next = s.users.filter((x) => x.id !== id);
+  if (!next.some((x) => x.active && x.role === "admin")) throw new Error("Il faut garder au moins un administrateur actif.");
+  useDB.setState({ users: next });
+  s.audit_("user.delete", `Utilisateur supprimé : ${u.name}`);
+}
+
+export function setPin(userId: string, pin: string | null) {
+  const s = useDB.getState();
+  useDB.setState({ users: s.users.map((u) => (u.id === userId ? { ...u, pinHash: pin ? hashPin(pin, userId) : undefined } : u)) });
+  const u = s.users.find((x) => x.id === userId);
+  s.audit_("user.pin", `${pin ? "Code PIN défini" : "Code PIN retiré"} pour ${u?.name ?? "?"}`);
+}
+
+export function updateSecurity(patch: Partial<SecuritySettings>) {
+  const s = useDB.getState();
+  useDB.setState({ security: { ...s.security, ...patch } });
+  if (patch.lockEnabled !== undefined || patch.autoLockMinutes !== undefined)
+    s.audit_("security", `Sécurité : verrouillage ${(patch.lockEnabled ?? s.security.lockEnabled) ? "activé" : "désactivé"}, mise en veille ${patch.autoLockMinutes ?? s.security.autoLockMinutes} min`);
+}
+
+/** Tente d'ouvrir la session d'un utilisateur. Renvoie false si le code est faux. */
+export function unlockAs(userId: string, pin: string): boolean {
+  const s = useDB.getState();
+  const u = s.users.find((x) => x.id === userId && x.active);
+  if (!u) return false;
+  if (!u.pinHash && hasAnyPin()) return false;
+  if (u.pinHash && hashPin(pin, userId) !== u.pinHash) {
+    s.audit_("login.fail", `Code PIN erroné pour ${u.name}`);
+    return false;
+  }
+  useDB.setState({ security: { ...s.security, currentUserId: userId }, locked: false });
+  useDB.getState().audit_("login", `Ouverture de session : ${u.name}`);
+  return true;
+}
+
+export function lockNow() {
+  const s = useDB.getState();
+  if (!hasAnyPin()) return false;
+  s.audit_("lock", "Écran verrouillé");
+  useDB.setState({ locked: true });
+  return true;
 }

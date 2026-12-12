@@ -155,6 +155,9 @@ export const useUI = create<UIState>()((set, get) => ({
 
 export const toast = (message: string, tone?: Tone) => useUI.getState().toast(message, tone);
 
+/** Confirmation modale utilisable hors des actions métier. */
+export const confirmDialog = (message: string) => new Promise<boolean>((resolve) => useUI.getState().setModal({ kind: "confirm", message, resolve }));
+
 /** Contexte passé aux actions métier (boutons des fiches). */
 export function useActionCtx(): ActionCtx {
   const router = useRouter();

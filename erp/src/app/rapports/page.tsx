@@ -95,7 +95,7 @@ export default function RapportsPage() {
 
   return (
     <div style={lineStyle("bureau")}>
-      <PageHead line="bureau" eyebrow="Ligne D · Bureau" title="Rapports" subtitle="Les chiffres qui comptent sur les 12 derniers mois, calculés en direct depuis vos documents." />
+      <PageHead line="bureau" eyebrow="Pilotage · Analyse" title="Rapports" subtitle="Les chiffres qui comptent sur les 12 derniers mois, calculés en direct depuis vos documents." />
       <LineBar line="bureau" here="rapports" />
 
       <div className="tickets">

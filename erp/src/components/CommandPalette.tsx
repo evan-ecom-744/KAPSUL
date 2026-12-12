@@ -18,7 +18,7 @@ const SHORTCUTS: SearchResult[] = [
   { id: "s2", kind: "create", label: "Nouveau devis", hint: "Ventes", href: "/devis/nouveau", line: "ventes", icon: "file-text", score: 0 },
   { id: "s3", kind: "create", label: "Nouveau bon de commande fournisseur", hint: "Achats", href: "/achats/nouveau", line: "achats", icon: "clipboard-list", score: 0 },
   { id: "s4", kind: "station", label: "Ouvrir la caisse", hint: "Ventes", href: "/caisse", line: "ventes", icon: "calculator", score: 0 },
-  { id: "s5", kind: "station", label: "Déposer un fichier pour l'IA", hint: "Bureau", href: "/depot", line: "bureau", icon: "sparkles", score: 0 },
+  { id: "s5", kind: "station", label: "Déposer un fichier pour l'IA", hint: "Pilotage", href: "/depot", line: "bureau", icon: "sparkles", score: 0 },
 ];
 const EXAMPLES = [
   { q: "nouvelle facture pour Café Lumière", icon: "receipt" },
@@ -50,14 +50,14 @@ export default function CommandPalette() {
       return g;
     }
     const ai: Item = { type: "ai", q: q.trim() };
-    if (isQuestion) g.push({ title: "Aiguilleur IA", items: [ai] });
+    if (isQuestion) g.push({ title: "Bulle, votre assistante", items: [ai] });
     const actions = results.filter((r) => r.kind === "create" || r.kind === "filter");
     const stations = results.filter((r) => r.kind === "station");
     const records = results.filter((r) => r.kind === "record");
-    if (actions.length) g.push({ title: "Itinéraire direct", items: actions.map((r) => ({ type: "result", r })) });
-    if (stations.length) g.push({ title: "Stations", items: stations.map((r) => ({ type: "result", r })) });
+    if (actions.length) g.push({ title: "Actions", items: actions.map((r) => ({ type: "result", r })) });
+    if (stations.length) g.push({ title: "Pages", items: stations.map((r) => ({ type: "result", r })) });
     if (records.length) g.push({ title: "Fiches", items: records.map((r) => ({ type: "result", r })) });
-    if (!isQuestion) g.push({ title: "Aiguilleur IA", items: [ai] });
+    if (!isQuestion) g.push({ title: "Bulle, votre assistante", items: [ai] });
     return g;
   }, [q, results, isQuestion]);
 
@@ -124,7 +124,7 @@ export default function CommandPalette() {
                         <Icon name="sparkles" size={16} />
                       </span>
                       <span className="grow">
-                        <div className="lbl">Demander à l&apos;Aiguilleur : « {it.q} »</div>
+                        <div className="lbl">Demander à Bulle : « {it.q} »</div>
                         <div className="hint">{aiEnabled === false ? "IA non configurée : réponse locale à partir de vos données" : "Réponse rédigée par l'IA à partir de vos données"}</div>
                       </span>
                       <Icon name="enter" size={15} className="go" />

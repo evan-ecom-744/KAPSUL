@@ -7,6 +7,7 @@ import { DEFAULT_SETTINGS } from "./store";
 import { getCollection } from "./schema";
 import { docTotals, withTotals } from "./calc";
 import { addDays, pad, parseISO, round2, toISO, todayISO } from "./format";
+import { buildClosure } from "./caisse";
 
 function rng(seed: number) {
   let a = seed;
@@ -365,6 +366,17 @@ export function buildDemo(): Snapshot {
     }
     if (card > 0) b.add("paiements", { date: iso, direction: "entree", amount: round2(card), method: "carte", account: "acc1", category: "vente", label: `Caisse boutique — CB du ${iso.split("-").reverse().join("/")}` });
     if (cash > 0) b.add("paiements", { date: iso, direction: "entree", amount: round2(cash), method: "especes", account: "acc2", category: "vente", label: `Caisse boutique — espèces du ${iso.split("-").reverse().join("/")}` });
+  }
+  // Clôtures Z des journées passées (la veille reste à clôturer, pour la démonstration)
+  {
+    let prevZ: Rec | undefined;
+    for (let dd = -21; dd <= -2; dd++) {
+      const z = buildClosure(b.view.list("tickets-caisse"), prevZ, day(dd));
+      if (!z) continue;
+      const { ticketIds, ...zdata } = z;
+      prevZ = b.add("clotures", zdata as unknown as Record<string, unknown>);
+      for (const id of ticketIds) b.patch("tickets-caisse", id, { closure: prevZ.id });
+    }
   }
 
   // ——— Fabrication : on produit ce qui a été vendu (+ stock cible) ———

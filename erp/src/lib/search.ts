@@ -1,7 +1,7 @@
 // « Où allez-vous ? » — moteur de recherche et d'intention local (instantané, hors ligne).
 // Il comprend : les stations, les fiches, la création (« nouvelle facture pour X »),
 // les filtres (« factures en retard », « devis de Café Lumière », « factures de ce mois »).
-// Si la demande reste ambiguë, on passe la main à l'IA (l'Aiguilleur).
+// Si la demande reste ambiguë, on passe la main à l'IA (Bulle).
 import type { DBView, LineKey, Rec } from "./types";
 import { STATIONS } from "./lines";
 import { COLLECTION_MAP, getCollection, newRecordLabel, statusOptions } from "./schema";

@@ -5,7 +5,8 @@ import type { DocLine, Rec } from "@/lib/types";
 import { db, useList, useSettings, useView } from "@/lib/store";
 import { docTotals, newLine, stockMap, STOCKED_TYPES, withTotals } from "@/lib/calc";
 import { money, norm, pad, round2, todayISO } from "@/lib/format";
-import { toast } from "@/lib/ui";
+import { confirmDialog, toast } from "@/lib/ui";
+import { closeDay, unclosedDays } from "@/lib/caisse";
 import { PageHead, lineStyle, Empty } from "@/components/bits";
 import { RelationInput } from "@/components/fields/FieldInput";
 import LineBar from "@/components/LineBar";
@@ -37,6 +38,7 @@ export default function CaissePage() {
     const pos = articles.filter((a) => a.active !== false && a.pos);
     return pos.length ? pos : articles.filter((a) => a.active !== false && ["stocke", "fabrique"].includes(a.type) && Number(a.salePrice) > 0);
   }, [articles]);
+  const catName = (id: unknown) => (id ? String(view.get("categories", String(id))?.name ?? id) : "");
   const cats = useMemo(() => [...new Set(sellable.map((a) => a.category).filter(Boolean))] as string[], [sellable]);
   const stock = useMemo(() => stockMap(mouvements), [mouvements]);
   const shown = sellable.filter((a) => (!cat || a.category === cat) && (!q || norm(`${a.name} ${a.ref ?? ""} ${a.barcode ?? ""}`).includes(norm(q))));
@@ -56,6 +58,18 @@ export default function CaissePage() {
   const today = todayISO();
   const todays = tickets.filter((t) => t.date === today);
   const todaysTotal = todays.reduce((s, t) => s + (Number(t.totalTTC) || 0), 0);
+  const pending = unclosedDays(tickets);
+  const late = pending.filter((d) => d < today);
+
+  const closeZ = async (date: string) => {
+    const n = tickets.filter((t) => t.date === date && !t.closure).length;
+    const ok = await confirmDialog(
+      `Clôturer le ${date.split("-").reverse().join("/")} ? ${n} ticket(s) seront figés dans un ticket Z (totaux, TVA, modes de paiement, grand total perpétuel et empreinte chaînée). Cette opération est définitive.`,
+    );
+    if (!ok) return;
+    const z = closeDay(date);
+    if (z) toast(`${z.number} enregistré : ${money(z.totalTTC)} TTC`, "success");
+  };
 
   const checkout = () => {
     if (!cart.length) return;
@@ -89,16 +103,36 @@ export default function CaissePage() {
     <div style={lineStyle("ventes")}>
       <PageHead
         line="ventes"
-        eyebrow="Ligne V · Ventes"
+        eyebrow="Ventes"
         title="Caisse"
         subtitle={`Encaissement comptoir : stock et trésorerie sont mis à jour à chaque ticket. Aujourd'hui : ${todays.length} ticket(s), ${money(todaysTotal)} TTC.`}
         actions={
-          <Link href="/tickets-caisse" className="btn">
-            <Icon name="scroll" size={15} /> Historique des tickets
-          </Link>
+          <>
+            <Link href="/clotures" className="btn">
+              <Icon name="lock" size={15} /> Clôtures Z
+            </Link>
+            <Link href="/tickets-caisse" className="btn">
+              <Icon name="scroll" size={15} /> Tickets
+            </Link>
+            <button className="btn btn-primary" disabled={!todays.some((t) => !t.closure)} onClick={() => closeZ(today)}>
+              <Icon name="lock" size={15} /> Clôturer la journée
+            </button>
+          </>
         }
       />
       <LineBar line="ventes" here="caisse" />
+      {late.length > 0 && (
+        <div className="notice warn" style={{ marginBottom: 16 }}>
+          <Icon name="alarm" size={16} />
+          <span className="grow">
+            {late.length === 1 ? "1 journée n'est pas clôturée" : `${late.length} journées ne sont pas clôturées`} ({late.slice(0, 4).map((d) => d.split("-").reverse().slice(0, 2).join("/")).join(", ")}
+            {late.length > 4 ? "…" : ""}). La clôture journalière fige les ventes de caisse.
+          </span>
+          <button className="btn btn-sm" onClick={() => closeZ(late[0])}>
+            Clôturer le {late[0].split("-").reverse().slice(0, 2).join("/")}
+          </button>
+        </div>
+      )}
       <div className="pos-layout">
         <div>
           <div className="toolbar">
@@ -112,7 +146,7 @@ export default function CaissePage() {
               </button>
               {cats.map((c) => (
                 <button key={c} className={`chip ${cat === c ? "on" : ""}`} onClick={() => setCat(c)}>
-                  {c}
+                  {catName(c)}
                 </button>
               ))}
             </div>
@@ -129,14 +163,14 @@ export default function CaissePage() {
                 return (
                   <button key={a.id} className="pos-item" onClick={() => add(a)}>
                     {inCart ? (
-                      <span className="badge no-dot" style={{ position: "absolute", top: 10, right: 10, background: "var(--ink)", color: "#fff" }}>
+                      <span className="badge no-dot" style={{ position: "absolute", top: 10, right: 10, background: "var(--ac)", color: "#fff" }}>
                         ×{inCart}
                       </span>
                     ) : null}
                     <span className="strong" style={{ fontSize: 13.5, lineHeight: 1.25, paddingRight: 26 }}>
                       {a.name}
                     </span>
-                    <span className="muted small">{a.category}</span>
+                    <span className="muted small">{catName(a.category)}</span>
                     <span className="price">{money(ttc(a))}</span>
                     {STOCKED_TYPES.includes(a.type) && (
                       <span className={`small ${s <= (Number(a.minStock) || 0) ? "neg" : "muted"}`}>
@@ -220,13 +254,13 @@ export default function CaissePage() {
                 <div className="mt-8">
                   <RelationInput relation="clients" value={client} onChange={setClient} placeholder="Client (optionnel)" />
                 </div>
-                <button className="btn btn-line btn-lg" style={{ width: "100%", marginTop: 14 }} onClick={checkout}>
+                <button className="btn btn-primary btn-lg" style={{ width: "100%", marginTop: 14 }} onClick={checkout}>
                   <Icon name="check" size={17} /> Encaisser {money(totals.ttc)}
                 </button>
               </>
             )}
             <p className="tiny faint mt-16">
-              {settings.company.name || "Votre entreprise"} · tickets numérotés en continu.
+              {settings.company.name || "Votre entreprise"} · tickets numérotés en continu, scellés et clôturés chaque jour (ticket Z).
             </p>
           </div>
         </aside>

@@ -15,6 +15,7 @@ import {
   ClipboardCopy, PanelRight, Maximize2, Archive, HardDriveDownload, FileJson, MessageCircle, Fingerprint, UserCog, History,
   LayoutTemplate, Hash, ArrowLeft, EllipsisVertical, CircleHelp, Rocket, Shapes, ToggleLeft, GripHorizontal, Expand, Shrink,
   CheckCheck, FileCode, LogIn, RotateCw, Columns2, Blocks, ChartNoAxesCombined, SquareKanban, Building2, Gauge as GaugeIcon,
+  AlarmClock, Donut, Eraser, List, Shield,
 } from "lucide-react";
 
 const MAP: Record<string, LucideIcon> = {
@@ -47,6 +48,8 @@ const MAP: Record<string, LucideIcon> = {
   help: CircleHelp, rocket: Rocket, shapes: Shapes, toggle: ToggleLeft, "grip-h": GripHorizontal, expand: Expand, shrink: Shrink,
   "check-check": CheckCheck, "file-code": FileCode, login: LogIn, "rotate-cw": RotateCw, "columns-2": Columns2, blocks: Blocks,
   combo: ChartNoAxesCombined, "square-kanban": SquareKanban, "building-2": Building2, "gauge-chart": GaugeIcon,
+  alarm: AlarmClock, donut: Donut, eraser: Eraser, external: ExternalLink, funnel: Funnel, "layout-dashboard": LayoutDashboard,
+  "layout-grid": LayoutGrid, list: List, shield: Shield,
 };
 
 export default function Icon({ name, size = 16, className, strokeWidth = 2 }: { name?: string; size?: number; className?: string; strokeWidth?: number }) {

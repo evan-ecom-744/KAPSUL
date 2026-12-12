@@ -72,8 +72,8 @@ export default function AgendaPage() {
   return (
     <div style={lineStyle("projets")}>
       <PageHead
-        line="projets"
-        eyebrow="Ligne P · Projets & SAV"
+        line="bureau"
+        eyebrow="Pilotage"
         title="Agenda"
         subtitle="Rendez-vous, échéances de paiement, livraisons, fabrications, maintenances et absences : tout le réseau sur un seul calendrier."
         actions={
@@ -82,7 +82,7 @@ export default function AgendaPage() {
           </Link>
         }
       />
-      <LineBar line="projets" here="agenda" />
+      <LineBar line="bureau" here="agenda" />
       <div className="toolbar">
         <button className="btn btn-icon" onClick={() => shift(-1)} aria-label="Mois précédent">
           <Icon name="chevron-left" size={16} />

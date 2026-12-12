@@ -35,7 +35,7 @@ export const FISCAL: Record<string, { draft: string | null }> = {
 };
 
 /** Champs encore modifiables sur un document fiscal émis. */
-export const FISCAL_MUTABLE = new Set(["status", "reminders", "lastReminder", "stockDone", "billed", "einvoiceStatus", "internalNotes"]);
+export const FISCAL_MUTABLE = new Set(["status", "reminders", "lastReminder", "stockDone", "billed", "einvoiceStatus", "internalNotes", "closure"]);
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function isFiscalLocked(coll: string, rec: Record<string, any> | undefined): boolean {

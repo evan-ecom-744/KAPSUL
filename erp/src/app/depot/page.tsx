@@ -1,5 +1,5 @@
 "use client";
-// Station « Dépôt » : on lâche un fichier, l'Aiguilleur le lit et prépare les fiches.
+// Page « Documents reçus » : on lâche un fichier, Bulle le lit et prépare les fiches.
 // Rien n'est créé sans validation : chaque proposition est relue, modifiable, désactivable.
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -136,7 +136,7 @@ export default function DepotPage() {
                 const m = ai.mapping.find((x) => x.column.trim() === h.trim());
                 return m && valid.has(m.field) ? m.field : "";
               });
-              note = ai.summary || "Colonnes reconnues par l'Aiguilleur.";
+              note = ai.summary || "Colonnes reconnues par l'IA.";
             }
           } catch {
             /* on garde la devinette locale */
@@ -267,8 +267,8 @@ export default function DepotPage() {
     <div className="depot" style={lineStyle("bureau")}>
       <PageHead
         line="bureau"
-        eyebrow="Station Dépôt"
-        title="Déposez. L'Aiguilleur lit, vous validez."
+        eyebrow="Pilotage · IA"
+        title="Déposez. L'IA lit, vous validez."
         subtitle="Factures, bons de commande, catalogues, relevés, CV… Glissez n'importe quel fichier, n'importe où dans l'application : il arrive ici, est lu, et les fiches sont préparées pour vous."
       />
       <LineBar line="bureau" here="depot" />
@@ -322,7 +322,7 @@ export default function DepotPage() {
           />
         </div>
 
-        <Card title="Ce que l'Aiguilleur sait en faire" icon="wand-sparkles" className="depot-examples">
+        <Card title="Ce que l'IA sait en faire" icon="wand-sparkles" className="depot-examples">
           <div className="col gap-6">
             {EXAMPLES.map((ex) => (
               <div key={ex.label} className="ex-row" style={lineStyle(ex.line)}>
@@ -473,9 +473,9 @@ function Parcel({
 
         {it.stage === "lecture" && (
           <div className="row gap-10 reading">
-            <span className="train" aria-hidden />
+            <span className="loader-bar" style={{ width: 120 }} aria-hidden />
             <div className="grow">
-              <div className="strong">{it.kind === "table" ? "Lecture du tableau…" : "L'Aiguilleur lit le document…"}</div>
+              <div className="strong">{it.kind === "table" ? "Lecture du tableau…" : "L'IA lit le document…"}</div>
               <div className="small muted">
                 {secs > 0 ? `${secs} s` : ""}
                 {it.kind !== "table" && secs > 8 ? " · lecture complète, montants et lignes compris : comptez 20 à 60 s" : ""}
@@ -585,9 +585,9 @@ function ProposalsReview({ it, onPatch, onCommit, onArchive }: { it: Item; onPat
     <div className="col gap-12">
       {it.extraction?.summary && (
         <div className="ai-summary">
-          <span className="ai-orb sm" aria-hidden />
+          <span className="mini-bulle" aria-hidden />
           <div>
-            <div className="tiny upper strong muted">Lu par l&apos;Aiguilleur</div>
+            <div className="tiny upper strong muted">Lu par l&apos;IA</div>
             <div>{it.extraction.summary}</div>
           </div>
         </div>
@@ -700,7 +700,7 @@ function TableReview({ it, onPatch, onCommit }: { it: Item; onPatch: (p: Partial
     <div className="col gap-12">
       {it.note && (
         <div className="ai-summary">
-          <span className="ai-orb sm" aria-hidden />
+          <span className="mini-bulle" aria-hidden />
           <div>{it.note}</div>
         </div>
       )}

@@ -60,10 +60,10 @@ export function inboxItems(db: DBView): InboxItem[] {
       module: "ventes",
       icon: "bell-ring",
       title: `Relancer ${plural(overdue.length, "facture en retard", "factures en retard")} · ${money(total, { round: true })}`,
-      detail: overdue
-        .slice(0, 3)
-        .map((f) => nameOf(db, "clients", f.client))
-        .join(", "),
+      detail: (() => {
+        const names = [...new Set(overdue.map((f) => nameOf(db, "clients", f.client)))];
+        return names.slice(0, 3).join(", ") + (names.length > 3 ? ` et ${names.length - 3} autre(s)` : "");
+      })(),
       actionLabel: "Voir et relancer",
       href: "/factures?statut=retard",
       safe: false,

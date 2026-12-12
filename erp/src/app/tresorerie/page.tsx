@@ -72,7 +72,7 @@ export default function TresoreriePage() {
     <div style={lineStyle("finance")}>
       <PageHead
         line="finance"
-        eyebrow="Ligne € · Finance"
+        eyebrow="Finance"
         title="Trésorerie"
         subtitle="Où en est l'argent aujourd'hui, et où il en sera demain si chacun paie à l'échéance."
         actions={

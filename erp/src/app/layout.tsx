@@ -1,25 +1,26 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
-import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Poppins } from "next/font/google";
 import "./globals.css";
+import "./horizon.css";
 import Shell from "@/components/Shell";
 
-const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display", weight: ["500", "700", "800"], display: "swap" });
-const ui = Geist({ subsets: ["latin"], variable: "--font-ui", display: "swap" });
+const ui = Poppins({ subsets: ["latin"], variable: "--font-ui", weight: ["400", "500", "600", "700", "800"], display: "swap" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "Réseau — le plan de votre entreprise", template: "%s · Réseau" },
+  title: { default: "Nova — la gestion de votre entreprise", template: "%s · Nova" },
   description:
-    "Réseau : l'ERP des petites entreprises. Ventes, achats, stock, fabrication, finance, équipe et projets reliés comme les lignes d'un métro, avec une IA qui lit vos fichiers.",
-  applicationName: "Réseau",
+    "Nova : l'ERP moderne des petites entreprises. Ventes, achats, stock, production, finance, RH et projets reliés entre eux, avec une assistante IA qui lit vos fichiers et remplit vos documents.",
+  applicationName: "Nova",
+  robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { themeColor: "#121212", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#7c3aed", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${display.variable} ${ui.variable} ${mono.variable}`}>
+    <html lang="fr" className={`${ui.variable} ${mono.variable}`} data-theme="horizon">
       <body>
         <Suspense fallback={null}>
           <Shell>{children}</Shell>
