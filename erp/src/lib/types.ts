@@ -160,6 +160,8 @@ export interface CollectionDef {
   afterCreate?: (r: Rec, ctx: ActionCtx, raw: Record<string, unknown>) => void;
   /** Ne pas proposer « Nouveau » (ex : créé depuis la caisse). */
   noCreate?: boolean;
+  /** Filtres rapides affichés en haut de la liste (le premier en grand onglets). */
+  facets?: string[];
 }
 
 export interface Station {
@@ -177,6 +179,7 @@ export interface Station {
 
 export interface LineDef {
   key: LineKey;
+  icon: string;
   code: string;
   name: string;
   color: string;
@@ -220,6 +223,171 @@ export interface Settings {
     vatExempt: boolean;
   };
   user: { name: string; role: string };
+}
+
+// ——— Personnalisation (mode Studio) ———
+export type ThemeKey = "horizon" | "aurore" | "ocean" | "emeraude" | "corail" | "graphite" | "nuit";
+
+export interface CustomField {
+  key: string;
+  label: string;
+  type: FieldType;
+  options?: Option[];
+  section?: string;
+  span?: 2 | 3 | 4 | 6;
+}
+
+export interface FormLayout {
+  order?: string[];
+  hidden?: string[];
+  labels?: Record<string, string>;
+  spans?: Record<string, 2 | 3 | 4 | 6>;
+  sections?: Record<string, string>;
+  /** Colonnes affichées dans la liste. */
+  columns?: string[];
+}
+
+export interface Customization {
+  fields: Record<string, CustomField[]>;
+  layout: Record<string, FormLayout>;
+}
+
+export interface DashWidget {
+  id: string;
+  type: string;
+  size: 3 | 4 | 6 | 8 | 12;
+  /** Visuel épinglé depuis l'onglet Visuels. */
+  ref?: { report: string; visual: string };
+}
+
+export interface Favorite {
+  href: string;
+  label: string;
+  icon?: string;
+}
+
+export interface Prefs {
+  theme: ThemeKey;
+  density: "confort" | "compact";
+  dashboard: DashWidget[] | null;
+  favorites: Favorite[];
+  blob: { name: string; hidden: boolean; x: number | null; y: number | null };
+  tipsSeen: string[];
+}
+
+// ——— Visuels (rapports façon Power BI) ———
+export type VisualType =
+  | "column"
+  | "bar"
+  | "stacked"
+  | "line"
+  | "area"
+  | "pie"
+  | "donut"
+  | "funnel"
+  | "gauge"
+  | "card"
+  | "table"
+  | "matrix"
+  | "scatter"
+  | "treemap"
+  | "slicer"
+  | "text";
+export type Agg = "sum" | "avg" | "count" | "distinct" | "min" | "max";
+
+export interface VisualValue {
+  field: string;
+  agg: Agg;
+}
+
+export interface VisualFilter {
+  field: string;
+  op: "eq" | "neq" | "gt" | "lt" | "contains" | "period";
+  value: string;
+}
+
+export interface VisualSpec {
+  id: string;
+  type: VisualType;
+  title: string;
+  table: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  category?: string;
+  legend?: string;
+  values: VisualValue[];
+  filters?: VisualFilter[];
+  sort?: "value-desc" | "value-asc" | "label";
+  top?: number;
+  showLabels?: boolean;
+  showLegend?: boolean;
+  palette?: string;
+  text?: string;
+  target?: number;
+}
+
+export interface ReportPage {
+  id: string;
+  name: string;
+  visuals: VisualSpec[];
+}
+
+export interface VisualReport {
+  id: string;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
+  pages: ReportPage[];
+}
+
+// ——— Sécurité ———
+export type Role = "admin" | "comptable" | "commercial" | "logistique" | "rh" | "lecture";
+export type Access = "none" | "read" | "write";
+
+export interface AppUser {
+  id: string;
+  name: string;
+  email?: string;
+  role: Role;
+  pinHash?: string;
+  active: boolean;
+}
+
+export interface SecuritySettings {
+  lockEnabled: boolean;
+  autoLockMinutes: number;
+  currentUserId: string;
+  /** Dernière sauvegarde téléchargée. */
+  lastBackup?: string;
+}
+
+export interface AuditEntry {
+  id: string;
+  at: string;
+  user: string;
+  action: string;
+  collection?: string;
+  recordId?: string;
+  label: string;
+  changes?: string;
+  prev: string;
+  hash: string;
+}
+
+/** Scellement d'un document fiscal (facture, avoir, ticket, clôture) : chaînage SHA-256. */
+export interface FiscalSeal {
+  id: string;
+  coll: string;
+  recId: string;
+  number: string;
+  date: string;
+  ttc: number;
+  partner: string;
+  at: string;
+  prev: string;
+  hash: string;
 }
 
 export interface Activity {

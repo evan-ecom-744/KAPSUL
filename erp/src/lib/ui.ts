@@ -29,14 +29,54 @@ export interface ChatMessage {
 
 export interface AiAction {
   label: string;
-  type: "navigate" | "create";
+  type: "navigate" | "create" | "fill" | "highlight";
   path?: string;
   collection?: string;
   fields?: { key: string; value: string }[];
   lines?: { label: string; qty: number; price: number; vat: number; article?: string }[];
 }
 
+export interface FillRequest {
+  id: string;
+  collection: string;
+  fields: { key: string; value: string }[];
+  lines?: { label?: string; qty?: number; price?: number; vat?: number; article?: string }[];
+}
+
+/** Contexte du formulaire ouvert, lu par l'assistant pour remplir à votre place. */
+export interface FormContext {
+  collection: string;
+  isNew: boolean;
+  values: Record<string, unknown>;
+}
+
+export interface MenuItem {
+  label: string;
+  icon?: string;
+  hint?: string;
+  danger?: boolean;
+  disabled?: boolean;
+  run?: () => void;
+  children?: MenuItem[];
+  separator?: boolean;
+}
+
 interface UIState {
+  studio: boolean;
+  menu: { x: number; y: number; items: MenuItem[]; title?: string } | null;
+  peek: { coll: string; id: string; x: number; y: number } | null;
+  fill: FillRequest | null;
+  form: FormContext | null;
+  /** Élément mis en évidence par l'assistant (sélecteur CSS). */
+  spotlight: string | null;
+  setStudio: (v: boolean) => void;
+  openMenu: (x: number, y: number, items: MenuItem[], title?: string) => void;
+  closeMenu: () => void;
+  setPeek: (p: UIState["peek"]) => void;
+  requestFill: (f: Omit<FillRequest, "id">) => void;
+  clearFill: () => void;
+  setForm: (f: FormContext | null) => void;
+  setSpotlight: (sel: string | null) => void;
   cmdOpen: boolean;
   cmdSeed: string;
   assistantOpen: boolean;
@@ -64,6 +104,23 @@ interface UIState {
 }
 
 export const useUI = create<UIState>()((set, get) => ({
+  studio: false,
+  menu: null,
+  peek: null,
+  fill: null,
+  form: null,
+  spotlight: null,
+  setStudio: (v) => set({ studio: v }),
+  openMenu: (x, y, items, title) => set({ menu: { x, y, items, title }, peek: null }),
+  closeMenu: () => set({ menu: null }),
+  setPeek: (p) => set({ peek: p }),
+  requestFill: (f) => set({ fill: { ...f, id: uid() } }),
+  clearFill: () => set({ fill: null }),
+  setForm: (f) => set({ form: f }),
+  setSpotlight: (sel) => {
+    set({ spotlight: sel });
+    if (sel) setTimeout(() => get().spotlight === sel && set({ spotlight: null }), 6000);
+  },
   cmdOpen: false,
   cmdSeed: "",
   assistantOpen: false,

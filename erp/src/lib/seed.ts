@@ -35,7 +35,8 @@ class Builder {
       data[f.key] = typeof f.default === "function" ? (f.default as () => unknown)() : f.default;
     }
     if (def?.beforeSave) data = def.beforeSave(data, this.view, true);
-    if (def?.numbering && !data.number) {
+    const draftFiscal = (coll === "factures" || coll === "avoirs") && (data.status === "brouillon" || data.status === "annulee");
+    if (def?.numbering && !data.number && !draftFiscal) {
       const year = String(data.date || todayISO()).slice(0, 4);
       const key = `${def.numbering.prefix}-${year}`;
       const n = (this.counters[key] || 0) + 1;
@@ -131,6 +132,24 @@ export function buildDemo(): Snapshot {
   C("c13", { name: "Salon de thé Bergamote", status: "prospect", contact: "Yasmine Chraibi", city: "Lyon", zip: "69006", siren: "100 000 013" });
   C("c14", { name: "Campus Tech Lyon", kind: "administration", status: "prospect", contact: "Service achats", city: "Villeurbanne", zip: "69100", siren: "100 000 014", paymentTerms: 60 });
 
+  // ——— Catégories & entrepôts ———
+  const CAT: Record<string, string> = {};
+  for (const [i, [name, color, code]] of ([
+    ["Café vert", "#10b981", "CV"],
+    ["Cafés torréfiés", "#7c3aed", "CT"],
+    ["Emballages", "#f97316", "EMB"],
+    ["Accessoires", "#2563eb", "ACC"],
+    ["Services", "#db2777", "SRV"],
+  ] as const).entries()) {
+    const id = `cat${i + 1}`;
+    b.add("categories", { name, color, code, description: "" }, id);
+    CAT[name] = id;
+  }
+  b.add("entrepots", { name: "Réserve café vert", code: "RES", kind: "entrepot", address: "14 quai de la Torréfaction", zip: "69001", city: "Lyon", manager: "e2", active: true }, "wh1");
+  b.add("entrepots", { name: "Atelier de torréfaction", code: "ATL", kind: "atelier", address: "14 quai de la Torréfaction", zip: "69001", city: "Lyon", manager: "e2", active: true }, "wh2");
+  b.add("entrepots", { name: "Boutique Saint-Jean", code: "BTQ", kind: "boutique", address: "3 rue Saint-Jean", zip: "69005", city: "Lyon", manager: "e4", active: true }, "wh3");
+  b.add("entrepots", { name: "Utilitaire de livraison", code: "VAN", kind: "vehicule", city: "Lyon", manager: "e3", active: true }, "wh4");
+
   // ——— Articles ———
   type ArtSpec = { id: string; ref: string; name: string; type: string; unit: string; sale: number; cost: number; vat: number; min?: number; target: number; cat: string; sup?: string; pos?: boolean };
   const arts: ArtSpec[] = [
@@ -172,7 +191,8 @@ export function buildDemo(): Snapshot {
         purchasePrice: a.cost,
         vat: a.vat,
         minStock: a.min ?? 0,
-        category: a.cat,
+        category: CAT[a.cat],
+        entrepot: a.type === "matiere" ? "wh1" : a.type === "service" ? undefined : a.type === "consommable" ? "wh2" : "wh3",
         fournisseur: a.sup,
         pos: !!a.pos,
         active: true,
@@ -616,6 +636,35 @@ export function buildDemo(): Snapshot {
   EV({ title: "Livraison coffrets Maison Thévenot", kind: "livraison", date: day(5), time: "09:00", duration: 45, client: "c9" });
   EV({ title: "Rendez-vous expert-comptable", kind: "rdv", date: day(11), time: "11:00", duration: 60, location: "Visio" });
   EV({ title: "Salon du café de spécialité", kind: "autre", date: day(23), time: "09:00", duration: 480, location: "Paris" });
+
+  // ——— Contacts ———
+  const CT = (o: Record<string, unknown>) => b.add("contacts", o);
+  CT({ firstName: "Anne", lastName: "Vasseur", role: "Directrice", client: "c3", email: "a.vasseur@bellecour-demo.fr", phone: "04 00 00 01 03", decision: true, consent: true, consentDate: day(-200), source: "salon" });
+  CT({ firstName: "Lina", lastName: "Garcia", role: "Responsable F&B", client: "c3", email: "l.garcia@bellecour-demo.fr", decision: false, consent: true, consentDate: day(-120), source: "client" });
+  CT({ firstName: "Bastien", lastName: "Roux", role: "Gérant", client: "c2", email: "bastien@canuts-demo.fr", phone: "06 00 00 02 02", decision: true, consent: true, consentDate: day(-300), source: "recommandation" });
+  CT({ firstName: "Malik", lastName: "Diallo", role: "Chef de cuisine", client: "c5", decision: true, consent: false, source: "site" });
+  CT({ firstName: "Laure", lastName: "Thévenot", role: "Fondatrice", client: "c9", email: "laure@thevenot-demo.fr", decision: true, consent: true, consentDate: day(-60), source: "salon" });
+  CT({ firstName: "Hélène", lastName: "Brun", role: "Libraire", client: "c12", decision: true, consent: false, source: "site" });
+  CT({ firstName: "Marc", lastName: "Delorme", role: "Commercial import", fournisseur: "s1", email: "commandes@origines-demo.fr", phone: "02 00 00 00 10", decision: true, consent: true, consentDate: day(-400), source: "salon" });
+  CT({ firstName: "Karim", lastName: "Haddad", role: "Technicien SAV", fournisseur: "s3", email: "sav@torretech-demo.fr", decision: false, consent: true, consentDate: day(-250), source: "autre" });
+
+  // ——— Abonnements ———
+  b.add("abonnements", { client: "c3", title: "Location machine espresso pro", frequency: "mensuel", startDate: day(-240), nextDate: day(6), status: "actif", lines: [line("sv_loc", 2)] });
+  b.add("abonnements", { client: "c8", title: "Location machine + maintenance", frequency: "mensuel", startDate: day(-150), nextDate: day(12), status: "actif", lines: [line("sv_loc", 1), line("sv_mnt", 1)] });
+  b.add("abonnements", { client: "c1", title: "Livraison hebdomadaire Mélange Maison", frequency: "mensuel", startDate: day(-90), nextDate: day(2), status: "actif", lines: [line("p_m1k", 16), line("sv_liv", 4)] });
+  b.add("abonnements", { client: "c7", title: "Café du coworking", frequency: "trimestriel", startDate: day(-200), nextDate: day(-3), status: "actif", lines: [line("p_m1k", 24)] });
+  b.add("abonnements", { client: "c6", title: "Location moulin (fin de contrat)", frequency: "mensuel", startDate: day(-400), nextDate: day(30), endDate: day(-20), status: "termine", lines: [line("sv_loc", 1, { price: 45 })] });
+
+  // ——— Qualité ———
+  b.add("qualite", { title: "Sachets mal scellés (lot 47)", date: day(-12), origin: "client", severity: "majeure", status: "close", article: "p_e250", lot: "47", client: "c4", cause: "Température de la thermoscelleuse trop basse après changement de bobine.", action: "Recalibrage + contrôle visuel de 1 sachet sur 20 pendant 1 mois.", responsible: "e2", dueDate: day(-5) });
+  b.add("qualite", { title: "Humidité élevée sur sacs de café vert", date: day(-3), origin: "reception", severity: "mineure", status: "analyse", article: "a_bra", fournisseur: "s1", responsible: "e2", dueDate: day(7), cause: "Taux d'humidité mesuré à 12,8 % (tolérance 12 %)." });
+  b.add("qualite", { title: "Torréfaction trop claire — Guatemala", date: day(-1), origin: "production", severity: "mineure", status: "ouverte", article: "p_g250", lot: "52", responsible: "e6", dueDate: day(4) });
+
+  // ——— Immobilisations ———
+  b.add("immobilisations", { name: "Torréfacteur 15 kg", category: "materiel", acquisitionDate: "2021-04-12", value: 38000, duration: 10, fournisseur: "s3", serial: "TT-15-2021-0042" });
+  b.add("immobilisations", { name: "Utilitaire électrique de livraison", category: "vehicule", acquisitionDate: "2023-06-01", value: 27500, duration: 5 });
+  b.add("immobilisations", { name: "Agencement boutique Saint-Jean", category: "agencement", acquisitionDate: "2022-02-15", value: 18400, duration: 10 });
+  b.add("immobilisations", { name: "Ordinateurs et caisse tactile", category: "informatique", acquisitionDate: "2024-09-02", value: 4200, duration: 3 });
 
   // ——— Documents (exemples) ———
   b.add("documents", { name: "Bail commercial Croix-Rousse.pdf", kind: "contrat", date: day(-31), mime: "application/pdf", size: 482113, tags: ["boutique", "juridique"], summary: "Bail 3-6-9 pour le local de la Croix-Rousse, loyer 1 650 € HT/mois, prise d'effet au 1er du mois prochain." });

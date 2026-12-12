@@ -10,6 +10,11 @@ import {
   RefreshCw, RotateCcw, Route, Save, Scale, ScanBarcode, ScrollText, Search, Send, Settings, ShieldCheck, ShoppingCart, SlidersHorizontal,
   Sparkles, SquareCheckBig, Stamp, Star, Store, Table2, Target, Timer, TrainFront, Trash, TreePalm, Triangle, TrendingDown, TrendingUp,
   Trophy, Truck, Undo2, Upload, UserPlus, UserRound, Users, Wallet, WandSparkles, Wrench, X, Zap, type LucideIcon,
+  Contact, Repeat, Lock, LockOpen, Tags, Warehouse, ShieldAlert, Pause, LayoutDashboard, ChartPie, Euro, Pin, PinOff, EyeOff, Move,
+  KeyRound, Palette, Type, ChartBar, ChartArea, ChartScatter, ChartColumnStacked, Columns3, ListFilter, Moon, Sun, Link2,
+  ClipboardCopy, PanelRight, Maximize2, Archive, HardDriveDownload, FileJson, MessageCircle, Fingerprint, UserCog, History,
+  LayoutTemplate, Hash, ArrowLeft, EllipsisVertical, CircleHelp, Rocket, Shapes, ToggleLeft, GripHorizontal, Expand, Shrink,
+  CheckCheck, FileCode, LogIn, RotateCw, Columns2, Blocks, ChartNoAxesCombined, SquareKanban, Building2, Gauge as GaugeIcon,
 } from "lucide-react";
 
 const MAP: Record<string, LucideIcon> = {
@@ -33,6 +38,15 @@ const MAP: Record<string, LucideIcon> = {
   "square-check": SquareCheckBig, stamp: Stamp, star: Star, store: Store, table: Table2, target: Target, timer: Timer, train: TrainFront,
   trash: Trash, palmtree: TreePalm, "trending-down": TrendingDown, "trending-up": TrendingUp, trophy: Trophy, truck: Truck, "undo-2": Undo2,
   upload: Upload, "user-plus": UserPlus, user: UserRound, users: Users, wallet: Wallet, wand: WandSparkles, wrench: Wrench, x: X, zap: Zap,
+  contact: Contact, repeat: Repeat, lock: Lock, unlock: LockOpen, tags: Tags, warehouse: Warehouse, "shield-alert": ShieldAlert, pause: Pause,
+  layout: LayoutDashboard, "pie-chart": ChartPie, euro: Euro, pin: Pin, "pin-off": PinOff, "eye-off": EyeOff, move: Move, key: KeyRound,
+  palette: Palette, type: Type, "bar-chart-h": ChartBar, "area-chart": ChartArea, "scatter-chart": ChartScatter, "stacked-chart": ChartColumnStacked,
+  columns: Columns3, "list-filter": ListFilter, moon: Moon, sun: Sun, link: Link2, "clipboard-copy": ClipboardCopy, "panel-right": PanelRight,
+  maximize: Maximize2, archive: Archive, backup: HardDriveDownload, "file-json": FileJson, "message-circle": MessageCircle, fingerprint: Fingerprint,
+  "user-cog": UserCog, history: History, template: LayoutTemplate, hash: Hash, "arrow-left": ArrowLeft, "more-v": EllipsisVertical,
+  help: CircleHelp, rocket: Rocket, shapes: Shapes, toggle: ToggleLeft, "grip-h": GripHorizontal, expand: Expand, shrink: Shrink,
+  "check-check": CheckCheck, "file-code": FileCode, login: LogIn, "rotate-cw": RotateCw, "columns-2": Columns2, blocks: Blocks,
+  combo: ChartNoAxesCombined, "square-kanban": SquareKanban, "building-2": Building2, "gauge-chart": GaugeIcon,
 };
 
 export default function Icon({ name, size = 16, className, strokeWidth = 2 }: { name?: string; size?: number; className?: string; strokeWidth?: number }) {

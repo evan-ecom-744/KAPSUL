@@ -130,6 +130,7 @@ export const COLLECTIONS: CollectionDef[] = [
       ...ADDRESS_FIELDS,
       select("paymentTerms", "Délai de paiement", PAYMENT_TERMS, { numeric: true, default: 30, section: "Conditions" }),
       { key: "tags", label: "Étiquettes", type: "tags", span: 4, section: "Conditions" },
+      bool("consent", "Accepte la prospection", { section: "Conditions", default: false, help: "RGPD : consentement aux offres commerciales (obligatoire pour les particuliers)." }),
       area("notes", "Notes internes", { section: "Conditions" }),
       computed("ca", "CA facturé HT", "money", (r, db) =>
         round2(
@@ -153,7 +154,9 @@ export const COLLECTIONS: CollectionDef[] = [
     subtitle: (r) => [r.contact, r.city].filter(Boolean).join(" · "),
     statusField: "status",
     defaultSort: { key: "name", dir: "asc" },
+    facets: ["kind", "city"],
     related: [
+      { collection: "contacts", field: "client", label: "Contacts" },
       { collection: "devis", field: "client", label: "Devis" },
       { collection: "commandes", field: "client", label: "Commandes" },
       { collection: "factures", field: "client", label: "Factures" },
@@ -176,6 +179,7 @@ export const COLLECTIONS: CollectionDef[] = [
     icon: "target",
     description: "Pipeline commercial : suivez chaque affaire du premier contact à la signature.",
     keywords: ["opportunite", "pipeline", "affaire", "lead", "prospection", "deal", "vente en cours", "crm"],
+    facets: ["source"],
     fields: [
       text("title", "Intitulé de l'affaire", { required: true, span: 4 }),
       rel("client", "Client / prospect", "clients", { span: 2 }),
@@ -253,6 +257,7 @@ export const COLLECTIONS: CollectionDef[] = [
     icon: "file-text",
     description: "Propositions commerciales chiffrées, transformables en commande ou facture en un clic.",
     keywords: ["devis", "proposition", "offre", "chiffrage", "estimation", "cotation", "quote"],
+    facets: ["client"],
     numbering: { prefix: "DEV" },
     document: {
       partner: "client",
@@ -361,6 +366,7 @@ export const COLLECTIONS: CollectionDef[] = [
     icon: "shopping-cart",
     description: "Bons de commande clients : préparation, livraison et facturation.",
     keywords: ["commande", "commande client", "bon de commande client", "order", "vente"],
+    facets: ["client"],
     numbering: { prefix: "CMD" },
     document: {
       partner: "client",
@@ -529,6 +535,7 @@ export const COLLECTIONS: CollectionDef[] = [
     icon: "receipt",
     description: "Factures clients conformes (mentions légales 2026), suivi des règlements et relances.",
     keywords: ["facture", "factures", "facturation", "facture client", "invoice", "impaye", "relance", "creance", "a encaisser"],
+    facets: ["paymentMethod", "nature"],
     numbering: { prefix: "FAC" },
     document: {
       partner: "client",
@@ -708,6 +715,7 @@ export const COLLECTIONS: CollectionDef[] = [
     icon: "factory",
     description: "Vos partenaires d'approvisionnement, conditions et coordonnées bancaires.",
     keywords: ["fournisseur", "fournisseurs", "vendeur", "prestataire", "sous-traitant", "approvisionnement"],
+    facets: ["category", "city"],
     fields: [
       text("name", "Raison sociale", { required: true, span: 4, section: "Identité" }),
       select(
@@ -773,6 +781,7 @@ export const COLLECTIONS: CollectionDef[] = [
     icon: "clipboard-list",
     description: "Demandes de prix et commandes fournisseurs, jusqu'à la réception.",
     keywords: ["achat", "achats", "bon de commande", "commande fournisseur", "bc", "demande de prix", "approvisionner", "commander", "reapprovisionnement"],
+    facets: ["fournisseur"],
     numbering: { prefix: "BC" },
     document: {
       partner: "fournisseur",
@@ -906,6 +915,7 @@ export const COLLECTIONS: CollectionDef[] = [
     icon: "file-input",
     description: "Factures d'achat : validation, échéances, règlements et TVA déductible.",
     keywords: ["facture fournisseur", "factures fournisseurs", "facture d achat", "depense", "charge", "a payer", "dette fournisseur"],
+    facets: ["fournisseur", "category"],
     numbering: { prefix: "FF" },
     document: { partner: "fournisseur", partnerField: "fournisseur", priceSource: "purchasePrice", dueField: "dueDate", dueLabel: "Échéance" },
     fields: [
@@ -981,14 +991,15 @@ export const COLLECTIONS: CollectionDef[] = [
         ],
         { default: "stocke", section: "Identité" },
       ),
-      text("category", "Famille", { span: 2, section: "Identité" }),
+      rel("category", "Catégorie", "categories", { span: 2, section: "Identité" }),
       select("unit", "Unité", UNIT_OPTIONS, { default: "u", section: "Identité" }),
       moneyF("salePrice", "Prix de vente HT", { section: "Prix" }),
       moneyF("purchasePrice", "Coût d'achat HT", { section: "Prix" }),
       select("vat", "TVA", VAT_OPTIONS, { numeric: true, default: 20, section: "Prix" }),
       number("minStock", "Seuil d'alerte", { section: "Stock", showIf: (r) => r.type !== "service" }),
       number("initialStock", "Stock initial", { section: "Stock", createOnly: true, showIf: (r) => r.type !== "service" }),
-      text("location", "Emplacement", { span: 2, section: "Stock", showIf: (r) => r.type !== "service" }),
+      rel("entrepot", "Entrepôt", "entrepots", { span: 2, section: "Stock", showIf: (r) => r.type !== "service" }),
+      text("location", "Emplacement", { span: 2, section: "Stock", showIf: (r) => r.type !== "service", placeholder: "Allée, étagère…" }),
       rel("fournisseur", "Fournisseur principal", "fournisseurs", { span: 3, section: "Stock" }),
       text("barcode", "Code-barres (EAN)", { span: 3, section: "Stock" }),
       bool("pos", "Vendu en caisse", { section: "Stock", default: false }),
@@ -1002,9 +1013,10 @@ export const COLLECTIONS: CollectionDef[] = [
         Number(r.salePrice) > 0 ? round2(((Number(r.salePrice) - (Number(r.purchasePrice) || 0)) / Number(r.salePrice)) * 100) : null,
       ),
     ],
-    columns: ["ref", "name", "type", "salePrice", "margin", "stock", "stockValue"],
+    columns: ["ref", "name", "category", "type", "salePrice", "margin", "stock", "stockValue"],
     title: (r) => r.name || "Article",
-    subtitle: (r) => [r.ref, r.category].filter(Boolean).join(" · "),
+    subtitle: (r, db) => [r.ref, name(db, "categories", r.category)].filter(Boolean).join(" · "),
+    facets: ["category", "type", "fournisseur", "entrepot"],
     defaultSort: { key: "name", dir: "asc" },
     related: [{ collection: "mouvements", field: "article", label: "Mouvements de stock" }],
     afterCreate: (r, ctx, raw) => {
@@ -1040,6 +1052,7 @@ export const COLLECTIONS: CollectionDef[] = [
     icon: "arrow-left-right",
     description: "Journal de toutes les entrées et sorties : réceptions, ventes, production, inventaires.",
     keywords: ["mouvement", "mouvements de stock", "entree", "sortie", "historique stock", "tracabilite"],
+    facets: ["kind"],
     fields: [
       date("date", "Date", { default: today }),
       rel("article", "Article", "articles", { required: true, span: 4 }),
@@ -1111,6 +1124,7 @@ export const COLLECTIONS: CollectionDef[] = [
     icon: "flask-conical",
     description: "Planifiez et suivez la production : consommation des composants et entrée des produits finis.",
     keywords: ["fabrication", "production", "ordre de fabrication", "of", "atelier", "produire", "torrefaction", "lot"],
+    facets: ["product"],
     numbering: { prefix: "OF" },
     fields: [
       text("number", "Numéro", { readonly: true, span: 2, placeholder: "Automatique" }),
@@ -1171,6 +1185,7 @@ export const COLLECTIONS: CollectionDef[] = [
     icon: "wrench",
     description: "Parc machines, véhicules et matériel : maintenance préventive et pannes.",
     keywords: ["equipement", "machine", "maintenance", "materiel", "parc", "vehicule", "panne", "entretien", "outil"],
+    facets: ["kind"],
     fields: [
       text("name", "Nom", { required: true, span: 3 }),
       select("category", "Catégorie", [S("production", "Production"), S("vehicule", "Véhicule"), S("informatique", "Informatique"), S("boutique", "Boutique"), S("autre", "Autre")]),
@@ -1233,6 +1248,7 @@ export const COLLECTIONS: CollectionDef[] = [
     icon: "banknote",
     description: "Tous les flux de trésorerie : encaissements clients, règlements fournisseurs, charges.",
     keywords: ["paiement", "reglement", "encaissement", "decaissement", "virement", "transaction", "flux", "banque", "operation bancaire"],
+    facets: ["category", "method", "account"],
     fields: [
       date("date", "Date", { default: today }),
       select("direction", "Sens", [S("entree", "Encaissement", "success"), S("sortie", "Décaissement", "danger")], { default: "entree" }),
@@ -1295,6 +1311,7 @@ export const COLLECTIONS: CollectionDef[] = [
     icon: "wallet",
     description: "Dépenses engagées par l'équipe : justificatifs, validation et remboursement.",
     keywords: ["note de frais", "notes de frais", "frais", "depense", "remboursement", "ticket restaurant", "deplacement", "justificatif"],
+    facets: ["category", "employe"],
     numbering: { prefix: "NDF" },
     fields: [
       text("number", "Numéro", { readonly: true, span: 2, placeholder: "Automatique" }),
@@ -1391,6 +1408,7 @@ export const COLLECTIONS: CollectionDef[] = [
     icon: "id-card",
     description: "Dossiers du personnel : contrats, postes, rémunérations, soldes de congés.",
     keywords: ["salarie", "employe", "personnel", "equipe", "collaborateur", "rh", "ressources humaines", "staff", "contrat", "organigramme"],
+    facets: ["department", "contract"],
     fields: [
       text("firstName", "Prénom", { required: true, span: 2, section: "Identité" }),
       text("lastName", "Nom", { required: true, span: 2, section: "Identité" }),
@@ -1447,6 +1465,7 @@ export const COLLECTIONS: CollectionDef[] = [
     icon: "palmtree",
     description: "Demandes de congés, RTT, arrêts : validation et décompte automatique des jours.",
     keywords: ["conge", "conges", "absence", "vacances", "rtt", "maladie", "arret", "cp", "planning absences"],
+    facets: ["kind", "employe"],
     fields: [
       rel("employe", "Salarié", "employes", { required: true, span: 3 }),
       select("type", "Type", [
@@ -1508,6 +1527,7 @@ export const COLLECTIONS: CollectionDef[] = [
     icon: "user-plus",
     description: "Pipeline de recrutement : candidatures, entretiens, offres et embauches.",
     keywords: ["recrutement", "candidat", "candidature", "embauche", "entretien", "cv", "offre d emploi", "recruter"],
+    facets: ["position"],
     fields: [
       text("name", "Nom complet", { required: true, span: 3 }),
       text("position", "Poste visé", { span: 3 }),
@@ -1562,6 +1582,7 @@ export const COLLECTIONS: CollectionDef[] = [
     icon: "folder-kanban",
     description: "Projets internes et clients : budget, avancement, temps passé, facturation au temps.",
     keywords: ["projet", "projets", "chantier", "mission", "dossier", "gestion de projet", "avancement"],
+    facets: ["client"],
     fields: [
       text("name", "Nom du projet", { required: true, span: 4 }),
       select("status", "Statut", [S("a_demarrer", "À démarrer", "muted"), S("en_cours", "En cours", "info"), S("en_pause", "En pause", "warning"), S("termine", "Terminé", "success")], {
@@ -1613,6 +1634,7 @@ export const COLLECTIONS: CollectionDef[] = [
     icon: "square-check",
     description: "Le tableau de bord de l'équipe : à faire, en cours, terminé.",
     keywords: ["tache", "taches", "todo", "a faire", "kanban", "action", "checklist"],
+    facets: ["priority", "projet"],
     fields: [
       text("title", "Tâche", { required: true, span: 4 }),
       rel("projet", "Projet", "projets", { span: 2 }),
@@ -1657,6 +1679,7 @@ export const COLLECTIONS: CollectionDef[] = [
     icon: "timer",
     description: "Temps passé par projet et par personne, facturable ou non.",
     keywords: ["temps", "feuille de temps", "timesheet", "heures", "pointage", "temps passe", "imputation"],
+    facets: ["employe", "projet"],
     fields: [
       date("date", "Date", { default: today }),
       rel("employe", "Salarié", "employes", { required: true, span: 2 }),
@@ -1680,6 +1703,7 @@ export const COLLECTIONS: CollectionDef[] = [
     icon: "life-buoy",
     description: "Service après-vente et support client : demandes, priorités, résolutions.",
     keywords: ["sav", "support", "ticket", "reclamation", "panne client", "service apres vente", "assistance", "helpdesk", "incident"],
+    facets: ["priority", "channel"],
     numbering: { prefix: "SAV" },
     fields: [
       text("number", "Numéro", { readonly: true, span: 2, placeholder: "Automatique" }),
@@ -1746,6 +1770,7 @@ export const COLLECTIONS: CollectionDef[] = [
     icon: "calendar",
     description: "Rendez-vous, réunions, formations et échéances de l'entreprise.",
     keywords: ["rendez-vous", "rdv", "evenement", "reunion", "agenda", "calendrier", "planning", "meeting"],
+    facets: ["kind"],
     fields: [
       text("title", "Titre", { required: true, span: 4 }),
       select("kind", "Type", [
@@ -1779,6 +1804,7 @@ export const COLLECTIONS: CollectionDef[] = [
     icon: "folder-open",
     description: "La bibliothèque : tous les fichiers déposés, lus et classés par l'IA.",
     keywords: ["document", "documents", "fichier", "ged", "archive", "pdf", "scan", "justificatif", "contrat", "piece jointe"],
+    facets: ["kind"],
     noCreate: true,
     fields: [
       text("name", "Nom du fichier", { required: true, span: 4 }),
@@ -1805,6 +1831,279 @@ export const COLLECTIONS: CollectionDef[] = [
     subtitle: (r) => r.summary || "",
     dateField: "date",
     defaultSort: { key: "date", dir: "desc" },
+  },
+  // ═════════════ NOUVEAUX MODULES ═════════════
+  {
+    key: "contacts",
+    label: "Contacts",
+    singular: "contact",
+    line: "ventes",
+    icon: "contact",
+    description: "Les interlocuteurs de vos clients et fournisseurs, avec leur consentement RGPD.",
+    keywords: ["contact", "contacts", "interlocuteur", "annuaire", "carnet d adresses", "personne", "decideur", "rgpd", "consentement"],
+    fields: [
+      text("firstName", "Prénom", { span: 2, section: "Identité" }),
+      text("lastName", "Nom", { required: true, span: 2, section: "Identité" }),
+      text("role", "Fonction", { span: 2, section: "Identité" }),
+      rel("client", "Client", "clients", { span: 3, section: "Identité" }),
+      rel("fournisseur", "Fournisseur", "fournisseurs", { span: 3, section: "Identité" }),
+      email("email", "E-mail", { section: "Coordonnées" }),
+      phone("phone", "Téléphone", { section: "Coordonnées" }),
+      phone("mobile", "Mobile", { section: "Coordonnées" }),
+      bool("decision", "Décideur", { section: "Coordonnées", default: false }),
+      bool("consent", "Accepte la prospection", { section: "RGPD", default: false, help: "Consentement à recevoir des offres commerciales (obligatoire pour les particuliers)." }),
+      date("consentDate", "Date du consentement", { section: "RGPD", showIf: (r) => !!r.consent }),
+      select("source", "Origine du contact", [S("salon", "Salon"), S("site", "Site web"), S("recommandation", "Recommandation"), S("client", "Client existant"), S("autre", "Autre")], { section: "RGPD" }),
+      area("notes", "Notes", { section: "Notes" }),
+      computed("fullName", "Nom complet", "text", (r) => `${r.firstName ?? ""} ${r.lastName ?? ""}`.trim()),
+      computed("company", "Société", "text", (r, db) => name(db, "clients", r.client) || name(db, "fournisseurs", r.fournisseur)),
+    ],
+    columns: ["fullName", "company", "role", "email", "phone", "consent"],
+    title: (r) => `${r.firstName ?? ""} ${r.lastName ?? ""}`.trim() || "Contact",
+    subtitle: (r, db) => [r.role, name(db, "clients", r.client) || name(db, "fournisseurs", r.fournisseur)].filter(Boolean).join(" · "),
+    defaultSort: { key: "lastName", dir: "asc" },
+    facets: ["decision", "consent", "source"],
+    actions: [
+      { key: "mail", label: "Écrire un e-mail", icon: "mail", primary: true, when: (r) => !!r.email, run: (r) => { window.location.href = `mailto:${r.email}`; } },
+      { key: "opp", label: "Nouvelle opportunité", icon: "target", when: (r) => !!r.client, run: (r, c) => c.navigate(`/opportunites/nouveau?client=${r.client}`) },
+    ],
+  },
+  {
+    key: "abonnements",
+    label: "Abonnements",
+    singular: "abonnement",
+    line: "ventes",
+    icon: "repeat",
+    description: "Contrats récurrents (location, maintenance, livraisons) : la facture du mois se génère en un clic.",
+    keywords: ["abonnement", "contrat", "recurrent", "location", "maintenance", "mensuel", "facturation recurrente", "mrr"],
+    numbering: { prefix: "ABO" },
+    document: { partner: "client", partnerField: "client", priceSource: "salePrice" },
+    fields: [
+      text("number", "Numéro", { readonly: true, span: 2, placeholder: "Automatique" }),
+      rel("client", "Client", "clients", { required: true, span: 4 }),
+      text("title", "Objet", { span: 4, placeholder: "Location machine espresso" }),
+      select("frequency", "Fréquence", [S("mensuel", "Mensuelle"), S("trimestriel", "Trimestrielle"), S("annuel", "Annuelle")], { default: "mensuel" }),
+      date("startDate", "Début", { default: today }),
+      date("nextDate", "Prochaine facture", { default: today }),
+      date("endDate", "Fin (optionnelle)"),
+      select("status", "Statut", [S("actif", "Actif", "success"), S("suspendu", "Suspendu", "warning"), S("termine", "Terminé", "muted")], { default: "actif" }),
+      linesField(),
+      area("notes", "Conditions", { section: "Conditions" }),
+      ...docTotalsFields(),
+      computed("mrr", "Revenu mensuel HT", "money", (r) => {
+        const ht = Number(r.totalHT) || docTotals(r.lines).ht;
+        return round2(r.frequency === "annuel" ? ht / 12 : r.frequency === "trimestriel" ? ht / 3 : ht);
+      }),
+    ],
+    columns: ["number", "client", "title", "frequency", "nextDate", "mrr", "status"],
+    title: (r) => r.title || r.number || "Abonnement",
+    subtitle: (r, db) => name(db, "clients", r.client),
+    statusField: "status",
+    amountField: "totalTTC",
+    dateField: "nextDate",
+    defaultSort: { key: "nextDate", dir: "asc" },
+    beforeSave: docBefore,
+    facets: ["frequency"],
+    actions: [
+      {
+        key: "bill",
+        label: "Générer la facture",
+        icon: "receipt",
+        primary: true,
+        when: (r) => r.status === "actif",
+        run: (r, c) => {
+          const months = r.frequency === "annuel" ? 12 : r.frequency === "trimestriel" ? 3 : 1;
+          const base = String(r.nextDate || today());
+          const d = new Date(base + "T12:00:00");
+          d.setMonth(d.getMonth() + months);
+          const next = d.toISOString().slice(0, 10);
+          derive(c, "abonnements", r, "factures", { date: today(), status: "brouillon", notes: `${r.title || "Abonnement"} — période du ${base.split("-").reverse().join("/")}` }, { message: "Facture de l'abonnement créée (brouillon)" });
+          c.db.update("abonnements", r.id, { nextDate: next });
+        },
+      },
+      { key: "pause", label: "Suspendre", icon: "pause", when: (r) => r.status === "actif", run: (r, c) => { c.db.update("abonnements", r.id, { status: "suspendu" }); } },
+      { key: "resume", label: "Réactiver", icon: "play", when: (r) => r.status === "suspendu", run: (r, c) => { c.db.update("abonnements", r.id, { status: "actif" }); } },
+    ],
+  },
+  {
+    key: "clotures",
+    label: "Clôtures de caisse",
+    singular: "clôture de caisse",
+    feminine: true,
+    line: "ventes",
+    icon: "lock",
+    description: "Tickets Z journaliers : totaux scellés et grand total perpétuel (loi anti-fraude TVA).",
+    keywords: ["cloture", "ticket z", "z de caisse", "fin de journee", "grand total", "nf525", "anti fraude"],
+    numbering: { prefix: "Z" },
+    noCreate: true,
+    fields: [
+      text("number", "Numéro", { readonly: true, span: 2 }),
+      date("date", "Journée", { default: today }),
+      number("count", "Tickets", { readonly: true }),
+      moneyF("totalHT", "Total HT", { readonly: true }),
+      moneyF("totalTVA", "TVA", { readonly: true }),
+      moneyF("totalTTC", "Total TTC", { readonly: true }),
+      moneyF("grandTotal", "Grand total perpétuel", { readonly: true }),
+      text("byMethod", "Par mode de paiement", { span: 6, readonly: true }),
+      text("byVat", "Par taux de TVA", { span: 6, readonly: true }),
+      text("hash", "Empreinte (SHA-256)", { span: 6, readonly: true }),
+    ],
+    columns: ["number", "date", "count", "totalTTC", "grandTotal"],
+    title: (r) => r.number || "Clôture",
+    subtitle: (r) => `Journée du ${String(r.date || "").split("-").reverse().join("/")}`,
+    amountField: "totalTTC",
+    dateField: "date",
+    defaultSort: { key: "date", dir: "desc" },
+  },
+  {
+    key: "categories",
+    label: "Catégories d'articles",
+    singular: "catégorie",
+    feminine: true,
+    line: "stock",
+    icon: "tags",
+    description: "Familles et sous-familles du catalogue : elles servent de filtres rapides partout.",
+    keywords: ["categorie", "categories", "famille", "sous famille", "rayon", "gamme", "classement articles"],
+    fields: [
+      text("name", "Nom", { required: true, span: 3 }),
+      rel("parent", "Catégorie parente", "categories", { span: 3 }),
+      text("code", "Code", { span: 2 }),
+      select("color", "Couleur", [
+        S("#2563eb", "Bleu", "info"),
+        S("#7c3aed", "Violet", "accent"),
+        S("#db2777", "Rose"),
+        S("#f97316", "Orange", "warning"),
+        S("#eab308", "Jaune"),
+        S("#10b981", "Vert", "success"),
+        S("#06b6d4", "Cyan"),
+        S("#64748b", "Gris", "muted"),
+      ], { default: "#7c3aed" }),
+      area("description", "Description"),
+      computed("count", "Articles", "number", (r, db) => db.list("articles").filter((a) => a.category === r.id).length),
+      computed("stockValue", "Valeur du stock", "money", (r, db) =>
+        round2(db.list("articles").filter((a) => a.category === r.id && a.type !== "service").reduce((s, a) => s + stockOf(db, a.id) * (Number(a.purchasePrice) || 0), 0)),
+      ),
+    ],
+    columns: ["name", "parent", "code", "count", "stockValue"],
+    title: (r) => r.name || "Catégorie",
+    subtitle: (r, db) => name(db, "categories", r.parent),
+    defaultSort: { key: "name", dir: "asc" },
+    related: [{ collection: "articles", field: "category", label: "Articles" }],
+    actions: [{ key: "add", label: "Ajouter un article", icon: "plus", primary: true, run: (r, c) => c.navigate(`/articles/nouveau?category=${r.id}`) }],
+  },
+  {
+    key: "entrepots",
+    label: "Entrepôts",
+    singular: "entrepôt",
+    line: "stock",
+    icon: "warehouse",
+    description: "Lieux de stockage : réserve, atelier, boutique, véhicule de livraison.",
+    keywords: ["entrepot", "entrepots", "depot", "magasin", "reserve", "emplacement", "site", "lieu de stockage"],
+    fields: [
+      text("name", "Nom", { required: true, span: 3 }),
+      text("code", "Code", { span: 2 }),
+      select("kind", "Type", [S("entrepot", "Entrepôt"), S("boutique", "Boutique"), S("atelier", "Atelier"), S("vehicule", "Véhicule")], { default: "entrepot" }),
+      ...ADDRESS_FIELDS,
+      rel("manager", "Responsable", "employes", { span: 3, section: "Organisation" }),
+      bool("active", "Actif", { section: "Organisation", default: true }),
+      computed("count", "Articles", "number", (r, db) => db.list("articles").filter((a) => a.entrepot === r.id).length),
+      computed("stockValue", "Valeur du stock", "money", (r, db) =>
+        round2(db.list("articles").filter((a) => a.entrepot === r.id && a.type !== "service").reduce((s, a) => s + stockOf(db, a.id) * (Number(a.purchasePrice) || 0), 0)),
+      ),
+    ],
+    columns: ["name", "kind", "city", "manager", "count", "stockValue"],
+    title: (r) => r.name || "Entrepôt",
+    subtitle: (r) => [r.code, r.city].filter(Boolean).join(" · "),
+    defaultSort: { key: "name", dir: "asc" },
+    related: [{ collection: "articles", field: "entrepot", label: "Articles stockés" }],
+    facets: ["kind"],
+  },
+  {
+    key: "qualite",
+    label: "Qualité",
+    singular: "non-conformité",
+    feminine: true,
+    line: "fabrication",
+    icon: "shield-alert",
+    description: "Non-conformités (réception, production, client) et actions correctives.",
+    keywords: ["qualite", "non conformite", "nc", "defaut", "reclamation", "action corrective", "capa", "controle", "haccp"],
+    numbering: { prefix: "NC" },
+    fields: [
+      text("number", "Numéro", { readonly: true, span: 2, placeholder: "Automatique" }),
+      text("title", "Problème constaté", { required: true, span: 4 }),
+      date("date", "Date", { default: today }),
+      select("origin", "Origine", [S("reception", "Réception fournisseur"), S("production", "Production"), S("client", "Retour client"), S("interne", "Audit interne")], { default: "production" }),
+      select("severity", "Gravité", [S("mineure", "Mineure", "info"), S("majeure", "Majeure", "warning"), S("critique", "Critique", "danger")], { default: "mineure" }),
+      select("status", "Statut", [S("ouverte", "Ouverte", "danger"), S("analyse", "En analyse", "warning"), S("action", "Action en cours", "info"), S("close", "Close", "success")], { default: "ouverte" }),
+      rel("article", "Article", "articles", { span: 3, section: "Traçabilité" }),
+      text("lot", "N° de lot", { span: 2, section: "Traçabilité" }),
+      rel("fabrication", "Ordre de fabrication", "fabrications", { span: 2, section: "Traçabilité" }),
+      rel("fournisseur", "Fournisseur", "fournisseurs", { span: 3, section: "Traçabilité" }),
+      rel("client", "Client", "clients", { span: 3, section: "Traçabilité" }),
+      area("cause", "Analyse des causes", { section: "Traitement" }),
+      area("action", "Action corrective", { section: "Traitement" }),
+      rel("responsible", "Responsable", "employes", { span: 3, section: "Traitement" }),
+      date("dueDate", "Échéance de l'action", { section: "Traitement" }),
+    ],
+    columns: ["number", "title", "origin", "severity", "date", "status"],
+    title: (r) => r.title || r.number || "Non-conformité",
+    subtitle: (r, db) => [r.number, name(db, "articles", r.article)].filter(Boolean).join(" · "),
+    statusField: "status",
+    dateField: "date",
+    kanban: true,
+    defaultSort: { key: "date", dir: "desc" },
+    facets: ["origin", "severity"],
+    actions: [
+      { key: "analyse", label: "Démarrer l'analyse", icon: "search", primary: true, when: (r) => r.status === "ouverte", run: (r, c) => { c.db.update("qualite", r.id, { status: "analyse" }); } },
+      { key: "close", label: "Clore", icon: "check", when: (r) => r.status !== "close", run: (r, c) => { c.db.update("qualite", r.id, { status: "close" }); c.toast("Non-conformité close", "success"); } },
+    ],
+  },
+  {
+    key: "immobilisations",
+    label: "Immobilisations",
+    singular: "immobilisation",
+    feminine: true,
+    line: "finance",
+    icon: "building",
+    description: "Matériel, véhicules, logiciels : tableau d'amortissement linéaire calculé automatiquement.",
+    keywords: ["immobilisation", "amortissement", "actif", "investissement", "materiel", "vehicule", "dotation", "valeur nette"],
+    fields: [
+      text("name", "Désignation", { required: true, span: 4 }),
+      select("category", "Catégorie", [
+        S("materiel", "Matériel industriel"),
+        S("informatique", "Matériel informatique"),
+        S("vehicule", "Véhicule"),
+        S("mobilier", "Mobilier"),
+        S("logiciel", "Logiciel"),
+        S("agencement", "Agencements"),
+      ], { default: "materiel" }),
+      date("acquisitionDate", "Date d'acquisition", { default: today }),
+      moneyF("value", "Valeur HT", { required: true }),
+      number("duration", "Durée (années)", { default: 5, min: 1, max: 50 }),
+      rel("fournisseur", "Fournisseur", "fournisseurs", { span: 3 }),
+      text("serial", "N° de série", { span: 3 }),
+      area("notes", "Notes"),
+      computed("annual", "Dotation annuelle", "money", (r) => round2((Number(r.value) || 0) / Math.max(1, Number(r.duration) || 1))),
+      computed("cumul", "Amortissements cumulés", "money", (r) => {
+        const start = new Date(String(r.acquisitionDate || today()) + "T12:00:00").getTime();
+        const years = Math.max(0, (Date.now() - start) / (365.25 * 86400000));
+        const v = Number(r.value) || 0;
+        return round2(Math.min(v, (v / Math.max(1, Number(r.duration) || 1)) * years));
+      }),
+      computed("net", "Valeur nette comptable", "money", (r) => {
+        const start = new Date(String(r.acquisitionDate || today()) + "T12:00:00").getTime();
+        const years = Math.max(0, (Date.now() - start) / (365.25 * 86400000));
+        const v = Number(r.value) || 0;
+        return round2(Math.max(0, v - (v / Math.max(1, Number(r.duration) || 1)) * years));
+      }),
+    ],
+    columns: ["name", "category", "acquisitionDate", "value", "annual", "net"],
+    title: (r) => r.name || "Immobilisation",
+    subtitle: (r) => String(r.acquisitionDate || "").split("-").reverse().join("/"),
+    amountField: "value",
+    dateField: "acquisitionDate",
+    defaultSort: { key: "acquisitionDate", dir: "desc" },
+    facets: ["category"],
   },
 ];
 
